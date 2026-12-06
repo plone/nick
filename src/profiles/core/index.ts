@@ -163,6 +163,7 @@ import siteRoutes from '../../routes/site/site';
 import systemRoutes from '../../routes/system/system';
 import translationsRoutes from '../../routes/translations/translations';
 import typesRoutes from '../../routes/types/types';
+import upgradeRoutes from '../../routes/upgrade/upgrade';
 import usersRoutes from '../../routes/users/users';
 import userschemaRoutes from '../../routes/userschema/userschema';
 import vocabulariesRoutes from '../../routes/vocabularies/vocabularies';
@@ -365,6 +366,7 @@ export function init(): void {
   routes.register(systemRoutes);
   routes.register(translationsRoutes);
   routes.register(typesRoutes);
+  routes.register(upgradeRoutes);
   routes.register(usersRoutes);
   routes.register(userschemaRoutes);
   routes.register(vocabulariesRoutes);

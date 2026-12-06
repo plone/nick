@@ -7,6 +7,7 @@
 - Add the `teaser` image scale (600) of Plone 6 to the default image scales, so Plone frontends that ask for it, like the image widget of Plone Aurora, get an image. The scales are made when an image is uploaded, so images uploaded before don't have it; sites which set `imageScales` in their configuration keep their scales @sneridagh
 - Add the `redirection` action (URL management) to `object_buttons`, so frontends offer the aliases form of an item @sneridagh
 - Add the `@portrait/<userid>` endpoint, which returns the portrait image of a user, and `@portrait` for the logged in user, like plone.restapi @sneridagh
+- Add the `@upgrade` endpoint, like plone.restapi: `GET` shows the versions of the core profile and the pending upgrade steps of the installed profiles, and `POST` runs them, like `pnpm seed:upgrade`, also as a dry run (`dry_run`) @sneridagh
 
 ### Bugfix
 

@@ -332,20 +332,48 @@ export async function installProfiles(
 }
 
 /**
- * Run the upgrade steps of the installed profiles. Every step runs in its
- * own transaction, which also records the step as the profile version, so
- * an interrupted upgrade resumes with the step that failed.
- * @method upgradeProfiles
- * @param {Knex} db Knex instance (or transaction) to start transactions on.
- * @param {string[]} profilePaths Profile directories (default: configured).
- * @returns {Promise<string[]>} The upgrade steps that ran.
+ * A pending upgrade step of an installed profile.
  */
-export async function upgradeProfiles(
+export interface UpgradeStep {
+  /** Id of the step, `<profile>:<version>`. */
+  id: string;
+  /** Id of the profile. */
+  profile: string;
+  /** Version of the profile before the step. */
+  from: number;
+  /** Version of the profile after the step. */
+  version: number;
+  /** Description of the step, from the metadata of the upgrade. */
+  title: string;
+  /** Directory of the step. */
+  path: string;
+}
+
+/**
+ * Take the lock which makes sure only one process migrates at a time. It is
+ * released when the transaction ends.
+ * @method lockMigrations
+ * @param {Knex} db Knex transaction.
+ * @returns {Promise<void>} Resolves when the lock is taken.
+ */
+export async function lockMigrations(db: Knex): Promise<void> {
+  await db.raw('select pg_advisory_xact_lock(?)', [lockKey]);
+}
+
+/**
+ * Get the pending upgrade steps of the installed profiles, in the order they
+ * run: profile by profile, version by version.
+ * @method getUpgradeSteps
+ * @param {Knex} db Knex instance (or transaction).
+ * @param {string[]} profilePaths Profile directories (default: configured).
+ * @returns {Promise<UpgradeStep[]>} The pending upgrade steps.
+ */
+export async function getUpgradeSteps(
   db: Knex = knex,
   profilePaths?: string[],
-): Promise<string[]> {
+): Promise<UpgradeStep[]> {
   const Profile = models.get('Profile');
-  const steps: string[] = [];
+  const steps: UpgradeStep[] = [];
   const paths =
     profilePaths || (await mapProfiles(async (profilePath) => profilePath));
 
@@ -362,32 +390,74 @@ export async function upgradeProfiles(
       version <= metadata.version;
       version++
     ) {
-      const step = `${metadata.id}:${version}`;
       const upgradePath = `${profilePath}/upgrades/${version}`;
-      console.log(`Upgrading ${metadata.id} to ${version}`);
-      try {
-        await db.transaction(async (trx) => {
-          await seeds.run(trx, upgradePath);
-
-          // Run custom upgrade code if available
-          if (await fileExists(`${upgradePath}/index`)) {
-            const upgrade = await import(`${upgradePath}/index`);
-            await upgrade.init(trx);
-          }
-
-          // Record the step
-          await trx('profile')
-            .where({ id: metadata.id })
-            .update({ version: `${version}` });
-        });
-      } catch (err: any) {
-        throw new Error(
-          `Upgrade step ${step} failed, ${metadata.id} stays at ${version - 1}: ${err?.message || err}`,
-          { cause: err },
-        );
-      }
-      steps.push(step);
+      const upgrade = await readMetadata(upgradePath);
+      steps.push({
+        id: `${metadata.id}:${version}`,
+        profile: metadata.id,
+        from: version - 1,
+        version,
+        title: upgrade?.upgrade || `Upgrade ${metadata.id} to ${version}`,
+        path: upgradePath,
+      });
     }
+  }
+  return steps;
+}
+
+/**
+ * Run an upgrade step in its own transaction, which also records the step as
+ * the profile version, so an interrupted upgrade resumes with the step that
+ * failed.
+ * @method runUpgradeStep
+ * @param {Knex} db Knex instance (or transaction) to start the transaction on.
+ * @param {UpgradeStep} step The upgrade step.
+ * @returns {Promise<void>} Resolves when done, rejects when the step fails.
+ */
+export async function runUpgradeStep(
+  db: Knex,
+  step: UpgradeStep,
+): Promise<void> {
+  try {
+    await db.transaction(async (trx) => {
+      await seeds.run(trx, step.path);
+
+      // Run custom upgrade code if available
+      if (await fileExists(`${step.path}/index`)) {
+        const upgrade = await import(`${step.path}/index`);
+        await upgrade.init(trx);
+      }
+
+      // Record the step
+      await trx('profile')
+        .where({ id: step.profile })
+        .update({ version: `${step.version}` });
+    });
+  } catch (err: any) {
+    throw new Error(
+      `Upgrade step ${step.id} failed, ${step.profile} stays at ${step.from}: ${err?.message || err}`,
+      { cause: err },
+    );
+  }
+}
+
+/**
+ * Run the upgrade steps of the installed profiles. Every step runs in its
+ * own transaction, see runUpgradeStep.
+ * @method upgradeProfiles
+ * @param {Knex} db Knex instance (or transaction) to start transactions on.
+ * @param {string[]} profilePaths Profile directories (default: configured).
+ * @returns {Promise<string[]>} The upgrade steps that ran.
+ */
+export async function upgradeProfiles(
+  db: Knex = knex,
+  profilePaths?: string[],
+): Promise<string[]> {
+  const steps: string[] = [];
+  for (const step of await getUpgradeSteps(db, profilePaths)) {
+    console.log(`Upgrading ${step.profile} to ${step.version}`);
+    await runUpgradeStep(db, step);
+    steps.push(step.id);
   }
   return steps;
 }
@@ -402,7 +472,7 @@ export async function upgradeProfiles(
 export async function migrate(): Promise<void> {
   const lock = await knex.transaction();
   try {
-    await lock.raw('select pg_advisory_xact_lock(?)', [lockKey]);
+    await lockMigrations(lock);
     await migrateDatabase();
     await initProfiles();
     await installProfiles();
