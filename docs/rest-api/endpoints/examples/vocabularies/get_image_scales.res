@@ -5,8 +5,24 @@ Content-Type: application/json
   "@id": "http://localhost:8080/@vocabularies/imageScales",
   "items": [
     {
+      "title": "huge",
+      "token": "huge"
+    },
+    {
+      "title": "great",
+      "token": "great"
+    },
+    {
+      "title": "larger",
+      "token": "larger"
+    },
+    {
       "title": "large",
       "token": "large"
+    },
+    {
+      "title": "teaser",
+      "token": "teaser"
     },
     {
       "title": "preview",
@@ -33,5 +49,5 @@ Content-Type: application/json
       "token": "listing"
     }
   ],
-  "items_total": 7
+  "items_total": 11
 }
