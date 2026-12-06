@@ -7,5 +7,9 @@ Content-Type: application/json
   "fullname": "Nearly Headless Nick",
   "email": "nearly.headless.nick@example.com",
   "roles": [],
-  "groups": []
+  "groups": {
+    "@id": "http://localhost:8080/@users/headlessnick",
+    "items": [],
+    "items_total": 0
+  }
 }

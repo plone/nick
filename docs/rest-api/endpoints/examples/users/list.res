@@ -15,7 +15,11 @@ Content-Type: application/json
         "Administrator"
       ],
       "username": "admin",
-      "groups": []
+      "groups": {
+        "@id": "http://localhost:8080/@users/admin",
+        "items": [],
+        "items_total": 0
+      }
     },
     {
       "@id": "http://localhost:8080/@users/anonymous",
@@ -26,7 +30,11 @@ Content-Type: application/json
         "Anonymous"
       ],
       "username": "anonymous",
-      "groups": []
+      "groups": {
+        "@id": "http://localhost:8080/@users/anonymous",
+        "items": [],
+        "items_total": 0
+      }
     }
   ],
   "items_total": 2

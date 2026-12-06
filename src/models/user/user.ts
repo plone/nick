@@ -90,6 +90,12 @@ export class User extends Model {
    */
   toJson(req: Request): Json {
     const self: InstanceType<typeof User> = this;
+    const groups = (self._groups || [])
+      .map((group: any) => ({
+        id: group.id,
+        title: group.title ? req.i18n(group.title) : group.id,
+      }))
+      .sort((a: any, b: any) => a.id.localeCompare(b.id));
     return {
       '@id': `${getRootUrl(req)}/@users/${self.id}`,
       id: self.id,
@@ -97,7 +103,11 @@ export class User extends Model {
       fullname: self.fullname,
       email: self.email,
       roles: self._roles ? self._roles.map((role: any) => role.id) : [],
-      groups: self._groups ? self._groups.map((group: any) => group.id) : [],
+      groups: {
+        '@id': `${getRootUrl(req)}/@users/${self.id}`,
+        items: groups,
+        items_total: groups.length,
+      },
       ...self.json,
     } as Json;
   }

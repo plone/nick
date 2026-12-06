@@ -6,6 +6,14 @@
 
 - Add the `teaser` image scale (600) of Plone 6 to the default image scales, so Plone frontends that ask for it, like the image widget of Plone Aurora, get an image. The scales are made when an image is uploaded, so images uploaded before don't have it; sites which set `imageScales` in their configuration keep their scales @sneridagh
 
+### Bugfix
+
+- Match `GET @groups?query=` against the title of the groups too, not only their id, ignoring case, like `search` in `@users` @sneridagh
+- Return a 404 instead of a 500 for an unknown field or scale in `@@images/<field>/<scale>`, `@@images/<field>`, `@@download/<field>` and `@@videos/<field>`, like Plone @sneridagh
+### Breaking
+
+- Send the `groups` of a user in `@users` (and `@principals`) like plone.restapi: an object with `@id`, `items` and `items_total`, whose items have the `id` and the `title` of the group, instead of a list of group ids. Unlike plone.restapi, the `title` is the title of the group, not its id. Creating a user with `POST @users` now returns its roles and groups too @sneridagh
+
 ## 3.1.1 (2026-12-06)
 
 ### Bugfix
