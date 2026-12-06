@@ -143,4 +143,40 @@ describe('Controlpanels', () => {
     ]);
     expect(updated.body.data.default_language).toBe('en');
   });
+
+  it('should require the site title', async () => {
+    const admin = (req: request.Test) =>
+      req
+        .set('Accept', 'application/json')
+        .set('Authorization', `Bearer ${adminToken}`);
+    const res = await admin(request(app).get('/@controlpanels/site')).expect(
+      200,
+    );
+    expect(res.body.schema.required).toStrictEqual(['site_title']);
+
+    // The title can't be emptied
+    for (const site_title of ['', '  ', null]) {
+      const error = await admin(request(app).patch('/@controlpanels/site'))
+        .send({ site_title })
+        .expect(400);
+      expect(JSON.parse(error.body.message)).toStrictEqual([
+        {
+          field: 'site_title',
+          message: 'Required input is missing.',
+          error: 'ValidationError',
+        },
+      ]);
+    }
+
+    // Other fields can be saved without it
+    await admin(request(app).patch('/@controlpanels/site'))
+      .send({ robots_txt: 'User-agent: *' })
+      .expect(204);
+    await admin(request(app).patch('/@controlpanels/site'))
+      .send({ site_title: 'My Site' })
+      .expect(204);
+    const site = await Controlpanel.fetchById('site', {}, global.txn!);
+    expect(site.data.site_title).toBe('My Site');
+    expect(site.data.robots_txt).toBe('User-agent: *');
+  });
 });

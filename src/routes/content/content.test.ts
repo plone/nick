@@ -438,6 +438,33 @@ describe('Content', () => {
     );
   });
 
+  it('should keep the extension in the id of an uploaded file', async () => {
+    vi.mocked(validate).mockReturnValue(true);
+    const add = (uuid: string) =>
+      request(app)
+        .post('/news')
+        .set('Accept', 'application/json')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          '@type': 'Image',
+          uuid,
+          title: 'photo.png',
+          image: {
+            data: png,
+            encoding: 'base64',
+            'content-type': 'image/png',
+            filename: 'photo.png',
+          },
+        })
+        .expect(201);
+    expect((await add('2b4c6d8e-1a3f-4b5c-8d7e-9f0a1b2c3d4e')).body.id).toBe(
+      'photo.png',
+    );
+    expect((await add('3c5d7e9f-2b4a-4c6d-9e8f-0a1b2c3d4e5f')).body.id).toBe(
+      'photo-1.png',
+    );
+  });
+
   it('should validate the fields on update', async () => {
     const patch = (body: any) =>
       request(app)
@@ -969,6 +996,41 @@ describe('Content', () => {
       .get('/news/private-video/@@videos/video')
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(200);
+  });
+
+  it('should make the default image scales', async () => {
+    vi.mocked(validate).mockReturnValue(true);
+    await request(app)
+      .post('/news')
+      .set('Accept', 'application/json')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        '@type': 'Image',
+        id: 'scaled',
+        title: 'Scaled',
+        image: {
+          data: png,
+          encoding: 'base64',
+          'content-type': 'image/png',
+          filename: 'scaled.png',
+        },
+      })
+      .expect(201);
+    for (const scale of [
+      'large',
+      'teaser',
+      'preview',
+      'mini',
+      'thumb',
+      'tile',
+      'icon',
+      'listing',
+    ]) {
+      await request(app)
+        .get(`/news/scaled/@@images/image/${scale}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(200);
+    }
   });
 
   it('should check the permissions on the sources of copy and move', async () => {

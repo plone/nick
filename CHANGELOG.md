@@ -2,10 +2,16 @@
 
 ## 3.1.2 (unreleased)
 
+### Feature
+
+- Add the `teaser` image scale (600) of Plone 6 to the default image scales, so Plone frontends that ask for it, like the image widget of Plone Aurora, get an image. The scales are made when an image is uploaded, so images uploaded before don't have it; sites which set `imageScales` in their configuration keep their scales @sneridagh
+
 ### Bugfix
 
 - Match `GET @groups?query=` against the title of the groups too, not only their id, ignoring case, like `search` in `@users` @sneridagh
 - Return a 404 instead of a 500 for an unknown field or scale in `@@images/<field>/<scale>`, `@@images/<field>`, `@@download/<field>` and `@@videos/<field>`, like Plone @sneridagh
+- Keep the extension in the id of an uploaded file or image whose title is its file name, like the url normalizer of Plone: `photo.png` gives `photo.png` instead of `photo-png`, and a second one `photo-1.png`. Ids generated from other titles stay as they are, so `Release 1.0` still gives `release-1-0` @sneridagh
+- Make the site title required in the site control panel, like Plone: saving a control panel with an empty required field returns a 400. Run `pnpm seed:upgrade` (upgrade 1020) @sneridagh
 - Store a vocabulary term (`{ token, title }`) sent for a field with a vocabulary by its token, like plone.restapi, instead of storing the JSON of the term: `language`, choice fields and lists with a vocabulary, like `subjects`, accept a term or a token, so a client can send back what it read, like the select widget of Plone Aurora @sneridagh
 
 ### Breaking

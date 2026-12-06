@@ -41,6 +41,7 @@ export const config = {
   xss: { stripIgnoreTagBody: ['script'] },
   imageScales: {
     large: [768, 768],
+    teaser: [600, 600],
     preview: [400, 400],
     mini: [200, 200],
     thumb: [128, 128],
