@@ -4,6 +4,7 @@
 
 ### Bugfix
 
+- Refresh the image data of the targets of teaser and image blocks when content is read, like the block serializers of plone.restapi, so stale image scales, like those of content copied from a Plone site, no longer break the images: the `href` of blocks (teasers) and the `url` of image blocks, looked up by path, `resolveuid` link or `UID`, get the current `image_field` and `image_scales` of their target, also in the blocks of containers and in the blocks wrapped in the `ploneBlock` nodes of Plate regions, anywhere in the tree. When the target no longer exists only the stale `image_scales` are dropped. The stored data is not changed @sneridagh
 - Fix an error when deleting a content item with an empty file or image field, by skipping empty fields when removing the files and images @robgietema
 - Don't return the items of the navigation root in the @navroot endpoint (and `?expand=navroot`), like plone.restapi, so the titles of private top-level items can't leak; use @navigation or @search to list them @robgietema
 
