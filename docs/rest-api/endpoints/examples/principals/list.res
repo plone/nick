@@ -10,6 +10,7 @@ Content-Type: application/json
       "fullname": "Admin",
       "email": "admin@example.com",
       "location": "World",
+      "portrait": null,
       "roles": [
         "Administrator"
       ],

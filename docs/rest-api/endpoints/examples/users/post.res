@@ -7,6 +7,7 @@ Location: http://localhost:8080/@users/headlessnick
   "id": "headlessnick",
   "fullname": "Nearly Headless Nick",
   "email": "nearly.headless.nick@example.com",
+  "portrait": null,
   "roles": [
     "Contributor"
   ],

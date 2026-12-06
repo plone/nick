@@ -239,6 +239,75 @@ describe('User', () => {
     expect(res.body.roles).toEqual(['Contributor']);
   });
 
+  it('should serve the portrait of a user like plone.restapi', async () => {
+    await addHeadlessNick();
+    const png =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+    // No portrait yet
+    let res = await request(app)
+      .get('/@users/headlessnick')
+      .set('Authorization', `Bearer ${nickToken}`)
+      .expect(200);
+    expect(res.body.portrait).toBeNull();
+    await request(app).get('/@portrait/headlessnick').expect(404);
+
+    // Set the portrait
+    await request(app)
+      .patch('/@users/headlessnick')
+      .set('Authorization', `Bearer ${nickToken}`)
+      .send({
+        portrait: {
+          data: png,
+          encoding: 'base64',
+          'content-type': 'image/png',
+          filename: 'nick.png',
+        },
+      })
+      .expect(204);
+    res = await request(app)
+      .get('/@users/headlessnick')
+      .set('Authorization', `Bearer ${nickToken}`)
+      .expect(200);
+    expect(res.body.portrait).toBe(
+      'http://localhost:8080/@portrait/headlessnick',
+    );
+
+    // Get the portrait of a user and of the current user
+    res = await request(app).get('/@portrait/headlessnick').expect(200);
+    expect(res.headers['content-type']).toBe('image/png');
+    expect(res.headers['content-disposition']).toBe(
+      "inline; filename*=UTF-8''nick.png",
+    );
+    expect(res.body.subarray(1, 4).toString()).toBe('PNG');
+    res = await request(app)
+      .get('/@portrait')
+      .set('Authorization', `Bearer ${nickToken}`)
+      .expect(200);
+    expect(res.body.subarray(1, 4).toString()).toBe('PNG');
+
+    // Sending back the url of the portrait keeps the portrait
+    await request(app)
+      .patch('/@users/headlessnick')
+      .set('Authorization', `Bearer ${nickToken}`)
+      .send({ portrait: 'http://localhost:8080/@portrait/headlessnick' })
+      .expect(204);
+    await request(app).get('/@portrait/headlessnick').expect(200);
+
+    // Remove the portrait
+    await request(app)
+      .patch('/@users/headlessnick')
+      .set('Authorization', `Bearer ${nickToken}`)
+      .send({ portrait: null })
+      .expect(204);
+    await request(app).get('/@portrait/headlessnick').expect(404);
+  });
+
+  it('should not find the portrait of an unknown or anonymous user', async () => {
+    await request(app).get('/@portrait/unknown').expect(404);
+    await request(app).get('/@portrait').expect(404);
+  });
+
   it('should refuse an invalid email on update', async () => {
     await addHeadlessNick();
     for (const email of ['not-an-email', 42, null]) {
