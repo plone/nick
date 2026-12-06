@@ -353,11 +353,11 @@ msgid "Available languages"
 msgstr "Kullanılabilir diller"
 
 #. Default: "Bad request"
-#: src/routes/groups/groups.ts:99
-#: src/routes/groups/groups.ts:107
-#: src/routes/groups/groups.ts:119
-#: src/routes/groups/groups.ts:133
-#: src/routes/groups/groups.ts:149
+#: src/routes/groups/groups.ts:109
+#: src/routes/groups/groups.ts:117
+#: src/routes/groups/groups.ts:129
+#: src/routes/groups/groups.ts:143
+#: src/routes/groups/groups.ts:159
 msgctxt "Routes|Groups"
 msgid "Bad request"
 msgstr ""
@@ -1826,8 +1826,8 @@ msgstr ""
 #: src/routes/email/email.ts:24
 #: src/routes/email/email.ts:90
 #: src/routes/groups/groups.ts:37
-#: src/routes/groups/groups.ts:194
-#: src/routes/groups/groups.ts:238
+#: src/routes/groups/groups.ts:204
+#: src/routes/groups/groups.ts:248
 #: src/routes/jobs/jobs.ts:30
 #: src/routes/jobs/jobs.ts:70
 #: src/routes/jobs/jobs.ts:153
@@ -1843,8 +1843,8 @@ msgstr ""
 #: src/routes/types/types.ts:329
 #: src/routes/types/types.ts:376
 #: src/routes/users/users.ts:168
-#: src/routes/users/users.ts:418
-#: src/routes/users/users.ts:492
+#: src/routes/users/users.ts:421
+#: src/routes/users/users.ts:495
 #: src/routes/vocabularies/vocabularies.ts:65
 msgctxt "Routes|Content"
 msgid "Not found."
@@ -1956,7 +1956,7 @@ msgstr "Parola sıfırlama isteği"
 #. Default: "Password should be at least 8 characters long."
 #: src/routes/users/users.ts:64
 #: src/routes/users/users.ts:294
-#: src/routes/users/users.ts:428
+#: src/routes/users/users.ts:431
 msgctxt "Routes|Users"
 msgid "Password should be at least 8 characters long."
 msgstr ""
@@ -2113,7 +2113,7 @@ msgid "Property '@type' is required."
 msgstr ""
 
 #. Default: "Property “groupname” is required."
-#: src/routes/groups/groups.ts:100
+#: src/routes/groups/groups.ts:110
 msgctxt "Routes|Groups"
 msgid "Property “groupname” is required."
 msgstr ""
@@ -2341,7 +2341,7 @@ msgid "Roles"
 msgstr ""
 
 #. Default: "Roles and users must be lists."
-#: src/routes/groups/groups.ts:120
+#: src/routes/groups/groups.ts:130
 msgctxt "Routes|Groups"
 msgid "Roles and users must be lists."
 msgstr ""
@@ -2632,13 +2632,13 @@ msgid "Sunday"
 msgstr ""
 
 #. Default: "System group"
-#: src/routes/groups/groups.ts:231
+#: src/routes/groups/groups.ts:241
 msgctxt "Routes|Groups"
 msgid "System group"
 msgstr "Sistem grubu"
 
 #. Default: "System users"
-#: src/routes/users/users.ts:484
+#: src/routes/users/users.ts:487
 msgctxt "Routes|Users"
 msgid "System users"
 msgstr "Sistem kullanıcıları"
@@ -2831,7 +2831,7 @@ msgid "The following link takes you to a page where you can reset your password:
 msgstr ""
 
 #. Default: "The group name you entered already exists."
-#: src/routes/groups/groups.ts:108
+#: src/routes/groups/groups.ts:118
 msgctxt "Routes|Groups"
 msgid "The group name you entered already exists."
 msgstr ""
@@ -3177,13 +3177,13 @@ msgid "Type of the current document is not found."
 msgstr "Geçerli belgenin türü bulunamadı."
 
 #. Default: "Unknown roles: {roles}"
-#: src/routes/groups/groups.ts:134
+#: src/routes/groups/groups.ts:144
 msgctxt "Routes|Groups"
 msgid "Unknown roles: {roles}"
 msgstr ""
 
 #. Default: "Unknown users: {users}"
-#: src/routes/groups/groups.ts:150
+#: src/routes/groups/groups.ts:160
 msgctxt "Routes|Groups"
 msgid "Unknown users: {users}"
 msgstr ""
@@ -3501,7 +3501,7 @@ msgstr ""
 #: src/routes/recyclebin/recyclebin.ts:212
 #: src/routes/translations/translations.ts:39
 #: src/routes/types/types.ts:43
-#: src/routes/users/users.ts:401
+#: src/routes/users/users.ts:404
 msgctxt "Helpers|Handler"
 msgid "You are not authorized to access this resource."
 msgstr ""
@@ -3525,13 +3525,13 @@ msgid "You can only change your own password."
 msgstr ""
 
 #. Default: "You can’t delete system groups."
-#: src/routes/groups/groups.ts:230
+#: src/routes/groups/groups.ts:240
 msgctxt "Routes|Groups"
 msgid "You can’t delete system groups."
 msgstr "Sistem gruplarını silemezsiniz."
 
 #. Default: "You can’t delete system users."
-#: src/routes/users/users.ts:483
+#: src/routes/users/users.ts:486
 msgctxt "Routes|Users"
 msgid "You can’t delete system users."
 msgstr "Sistem kullanıcılarını silemezsiniz."
@@ -3574,7 +3574,7 @@ msgstr ""
 
 #. Default: "You must enter a valid email address."
 #: src/routes/users/users.ts:276
-#: src/routes/users/users.ts:435
+#: src/routes/users/users.ts:438
 msgctxt "Routes|Users"
 msgid "You must enter a valid email address."
 msgstr ""

@@ -376,6 +376,9 @@ export default [
       // Trigger on after add user
       await events.trigger('onAfterAddUser', req.document, user, trx);
 
+      // Fetch the roles and groups of the user for its serialization
+      await user.$fetchGraph('[_roles, _groups]', { transaction: trx });
+
       // Send created
       return {
         status: 201,

@@ -13,7 +13,11 @@ Content-Type: application/json
       "roles": [
         "Contributor"
       ],
-      "groups": []
+      "groups": {
+        "@id": "http://localhost:8080/@users/headlessnick",
+        "items": [],
+        "items_total": 0
+      }
     }
   ],
   "items_total": 1
