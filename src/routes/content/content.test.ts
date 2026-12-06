@@ -438,6 +438,33 @@ describe('Content', () => {
     );
   });
 
+  it('should keep the extension in the id of an uploaded file', async () => {
+    vi.mocked(validate).mockReturnValue(true);
+    const add = (uuid: string) =>
+      request(app)
+        .post('/news')
+        .set('Accept', 'application/json')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          '@type': 'Image',
+          uuid,
+          title: 'photo.png',
+          image: {
+            data: png,
+            encoding: 'base64',
+            'content-type': 'image/png',
+            filename: 'photo.png',
+          },
+        })
+        .expect(201);
+    expect((await add('2b4c6d8e-1a3f-4b5c-8d7e-9f0a1b2c3d4e')).body.id).toBe(
+      'photo.png',
+    );
+    expect((await add('3c5d7e9f-2b4a-4c6d-9e8f-0a1b2c3d4e5f')).body.id).toBe(
+      'photo-1.png',
+    );
+  });
+
   it('should validate the fields on update', async () => {
     const patch = (body: any) =>
       request(app)
@@ -799,6 +826,40 @@ describe('Content', () => {
     );
   });
 
+  it('should return not found for an unknown field or scale', async () => {
+    vi.mocked(validate).mockReturnValue(true);
+    await request(app)
+      .post('/news')
+      .set('Accept', 'application/json')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        '@type': 'Image',
+        id: 'photo',
+        title: 'Photo',
+        image: {
+          data: png,
+          encoding: 'base64',
+          'content-type': 'image/png',
+          filename: 'photo.png',
+        },
+      })
+      .expect(201);
+    const get = (path: string) =>
+      request(app)
+        .get(`/news/photo/${path}`)
+        .set('Authorization', `Bearer ${adminToken}`);
+
+    await get('@@images/image/preview').expect(200);
+    await get('@@images/image/nosuchscale').expect(404);
+    await get('@@images/image/constructor').expect(404);
+    await get('@@images/nosuchfield/preview').expect(404);
+    await get('@@images/title/preview').expect(404);
+    await get('@@images/nosuchfield').expect(404);
+    await get('@@images/title').expect(404);
+    await get('@@download/nosuchfield').expect(404);
+    await get('@@videos/nosuchfield').expect(404);
+  });
+
   it('should only serialize related items the user can view', async () => {
     const events = '1a2123ba-14e8-4910-8e6b-c04a40d72a41';
     const privatePage = '7d2c4e6f-8a9b-4c1d-9e2f-3a4b5c6d7e01';
@@ -909,6 +970,41 @@ describe('Content', () => {
       .get('/news/private-video/@@videos/video')
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(200);
+  });
+
+  it('should make the default image scales', async () => {
+    vi.mocked(validate).mockReturnValue(true);
+    await request(app)
+      .post('/news')
+      .set('Accept', 'application/json')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        '@type': 'Image',
+        id: 'scaled',
+        title: 'Scaled',
+        image: {
+          data: png,
+          encoding: 'base64',
+          'content-type': 'image/png',
+          filename: 'scaled.png',
+        },
+      })
+      .expect(201);
+    for (const scale of [
+      'large',
+      'teaser',
+      'preview',
+      'mini',
+      'thumb',
+      'tile',
+      'icon',
+      'listing',
+    ]) {
+      await request(app)
+        .get(`/news/scaled/@@images/image/${scale}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(200);
+    }
   });
 
   it('should check the permissions on the sources of copy and move', async () => {
