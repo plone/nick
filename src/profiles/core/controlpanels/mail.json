@@ -7,11 +7,11 @@
       {
         "fields": [
           "transport",
-          "host",
-          "port",
+          "smtp_host",
+          "smtp_port",
           "secure",
-          "user",
-          "pass",
+          "smtp_userid",
+          "smtp_pass",
           "email_from_name",
           "email_from_address",
           "debug"
@@ -46,25 +46,25 @@
         "description:i18n": "Nick generates email using this name as the email sender.",
         "type": "string"
       },
-      "host": {
+      "smtp_host": {
         "title:i18n": "SMTP server",
         "description:i18n": "The address of your local SMTP (outgoing email) server. Usually 'localhost', unless you use an external server to send email.",
         "default": "localhost",
         "type": "string"
       },
-      "pass": {
+      "smtp_pass": {
         "title:i18n": "ESMTP password",
         "description:i18n": "The password for the ESMTP user account.",
         "type": "string",
         "widget": "password"
       },
-      "port": {
+      "smtp_port": {
         "title:i18n": "SMTP port",
         "description:i18n": "The port of your local SMTP (outgoing email) server. Usually '25'.",
         "default": 25,
         "type": "integer"
       },
-      "user": {
+      "smtp_userid": {
         "title:i18n": "ESMTP username",
         "description:i18n": "Username for authentication to your email server. Not required unless you are using ESMTP.",
         "type": "string"
@@ -96,15 +96,20 @@
         "widget": "password"
       }
     },
-    "required": ["host", "port", "email_from_name", "email_from_address"]
+    "required": [
+      "smtp_host",
+      "smtp_port",
+      "email_from_name",
+      "email_from_address"
+    ]
   },
   "data": {
     "transport": "smtp",
-    "host": "localhost",
-    "port": 25,
+    "smtp_host": "localhost",
+    "smtp_port": 25,
     "secure": true,
-    "user": "",
-    "pass": "",
+    "smtp_userid": "",
+    "smtp_pass": "",
     "email_from_name": "Webmaster",
     "email_from_address": "webmaster@plone.org",
     "debug": true

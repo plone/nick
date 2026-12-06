@@ -22,6 +22,7 @@
 - Send the `groups` of a user in `@users` (and `@principals`) like plone.restapi: an object with `@id`, `items` and `items_total`, whose items have the `id` and the `title` of the group, instead of a list of group ids. Unlike plone.restapi, the `title` is the title of the group, not its id. Creating a user with `POST @users` now returns its roles and groups too @sneridagh
 - Send the lists with a vocabulary of control panels, like `displayed_types` of the navigation control panel and `available_languages` of the language control panel, as terms (`{ token, title }`) instead of tokens, like plone.restapi, so frontends show the titles of the terms, like `English` for `en`. When saving, both terms and tokens are accepted, and stored as tokens, so the stored settings don't change @sneridagh
 - Send the `portrait` of a user in `@users` (and `@principals`) as the URL of the portrait (`<site>/@portrait/<userid>`), or `null`, like plone.restapi, instead of the stored image. Setting the portrait with `PATCH @users/<id>` works as before, and sending the URL back keeps the portrait @sneridagh
+- Use the field names of Plone in the mail control panel: `host`, `port`, `user` and `pass` are now `smtp_host`, `smtp_port`, `smtp_userid` and `smtp_pass`, so frontends and scripts written for plone.restapi can read and set the mail settings. The Nick-only settings (`transport`, `secure`, `debug` and the Microsoft 365 settings) keep their names. Run `pnpm seed:upgrade` (upgrade 1022) to rename the stored settings @sneridagh
 
 ## 3.1.1 (2026-12-06)
 
