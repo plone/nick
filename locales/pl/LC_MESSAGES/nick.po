@@ -550,13 +550,13 @@ msgid "Contains"
 msgstr "Zawiera"
 
 #. Default: "Content"
-#: src/routes/controlpanels/controlpanels.ts:156
+#: src/routes/controlpanels/controlpanels.ts:157
 msgctxt "Routes|Controlpanels"
 msgid "Content"
 msgstr "Zawartość"
 
 #. Default: "Content Types"
-#: src/routes/controlpanels/controlpanels.ts:155
+#: src/routes/controlpanels/controlpanels.ts:156
 #: src/profiles/core/controlpanels/dexterity-types.json:3
 msgctxt "Routes|Controlpanels"
 msgid "Content Types"
@@ -1294,8 +1294,8 @@ msgid "Invalid depth."
 msgstr ""
 
 #. Default: "Invalid move."
-#: src/routes/controlpanels/controlpanels.ts:557
-#: src/routes/controlpanels/controlpanels.ts:610
+#: src/routes/controlpanels/controlpanels.ts:569
+#: src/routes/controlpanels/controlpanels.ts:622
 msgctxt "Routes|Controlpanels"
 msgid "Invalid move."
 msgstr ""
@@ -1812,17 +1812,17 @@ msgstr ""
 #. Default: "Not found."
 #: src/routes/content/content.ts:257
 #: src/routes/content/content.ts:585
-#: src/routes/controlpanels/controlpanels.ts:167
-#: src/routes/controlpanels/controlpanels.ts:395
-#: src/routes/controlpanels/controlpanels.ts:432
-#: src/routes/controlpanels/controlpanels.ts:464
-#: src/routes/controlpanels/controlpanels.ts:483
-#: src/routes/controlpanels/controlpanels.ts:514
-#: src/routes/controlpanels/controlpanels.ts:550
-#: src/routes/controlpanels/controlpanels.ts:602
-#: src/routes/controlpanels/controlpanels.ts:650
-#: src/routes/controlpanels/controlpanels.ts:697
-#: src/routes/controlpanels/controlpanels.ts:735
+#: src/routes/controlpanels/controlpanels.ts:168
+#: src/routes/controlpanels/controlpanels.ts:407
+#: src/routes/controlpanels/controlpanels.ts:444
+#: src/routes/controlpanels/controlpanels.ts:476
+#: src/routes/controlpanels/controlpanels.ts:495
+#: src/routes/controlpanels/controlpanels.ts:526
+#: src/routes/controlpanels/controlpanels.ts:562
+#: src/routes/controlpanels/controlpanels.ts:614
+#: src/routes/controlpanels/controlpanels.ts:662
+#: src/routes/controlpanels/controlpanels.ts:709
+#: src/routes/controlpanels/controlpanels.ts:747
 #: src/routes/email/email.ts:24
 #: src/routes/email/email.ts:90
 #: src/routes/groups/groups.ts:37
@@ -2276,7 +2276,7 @@ msgstr ""
 #. Default: "Required input is missing."
 #: src/helpers/schema/schema.ts:179
 #: src/routes/content/content.ts:934
-#: src/routes/controlpanels/controlpanels.ts:338
+#: src/routes/controlpanels/controlpanels.ts:350
 msgctxt "Helpers|Schema"
 msgid "Required input is missing."
 msgstr ""

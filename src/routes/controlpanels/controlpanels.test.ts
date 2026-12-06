@@ -100,6 +100,50 @@ describe('Controlpanels', () => {
     expect(mail.data.host).toBe('mail.example.com');
   });
 
+  it('should send lists with a vocabulary as terms', async () => {
+    const admin = (req: request.Test) =>
+      req
+        .set('Accept', 'application/json')
+        .set('Authorization', `Bearer ${adminToken}`);
+
+    // The titles come from the vocabulary
+    const language = await admin(
+      request(app).get('/@controlpanels/language'),
+    ).expect(200);
+    expect(language.body.data.available_languages).toStrictEqual([
+      { token: 'en', title: 'English' },
+      { token: 'nl', title: 'Nederlands' },
+      { token: 'sv', title: 'Svenska' },
+    ]);
+    const navigation = await admin(
+      request(app).get('/@controlpanels/navigation'),
+    ).expect(200);
+    expect(navigation.body.data.displayed_types).toStrictEqual([
+      { token: 'Folder', title: 'Folder' },
+      { token: 'Page', title: 'Page' },
+      { token: 'Event', title: 'Event' },
+    ]);
+
+    // Terms and tokens can be sent back, and are stored as tokens
+    await admin(request(app).patch('/@controlpanels/language'))
+      .send({
+        available_languages: [{ token: 'en', title: 'English' }, 'nl'],
+        default_language: { token: 'en', title: 'English' },
+      })
+      .expect(204);
+    const stored = await Controlpanel.fetchById('language', {}, global.txn!);
+    expect(stored.data.available_languages).toStrictEqual(['en', 'nl']);
+    expect(stored.data.default_language).toBe('en');
+    const updated = await admin(
+      request(app).get('/@controlpanels/language'),
+    ).expect(200);
+    expect(updated.body.data.available_languages).toStrictEqual([
+      { token: 'en', title: 'English' },
+      { token: 'nl', title: 'Nederlands' },
+    ]);
+    expect(updated.body.data.default_language).toBe('en');
+  });
+
   it('should require the site title', async () => {
     const admin = (req: request.Test) =>
       req
