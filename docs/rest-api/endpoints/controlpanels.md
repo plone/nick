@@ -63,6 +63,8 @@ The following fields are returned:
 
 Fields with the `password` widget (like `pass` in the mail control panel) are never returned, their value is always `null`.
 
+Lists with a vocabulary (like `displayed_types` in the navigation control panel or `available_languages` in the language control panel) are returned as terms with their titles, like plone.restapi: `[{"token": "en", "title": "English"}]`. When updating, both the terms and their tokens are accepted.
+
 ## Updating a Control Panel
 
 To update the settings on a control panel, send a `PATCH` request to control panel resource:

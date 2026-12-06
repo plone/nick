@@ -23,9 +23,10 @@ import {
 import { RequestException } from '../../helpers/error/error';
 import { stripI18n } from '../../helpers/i18n/i18n';
 import { apiLimiter } from '../../helpers/limiter/limiter';
-import { translateSchema } from '../../helpers/schema/schema';
+import { normalizeFields, translateSchema } from '../../helpers/schema/schema';
 import { getUrl } from '../../helpers/url/url';
 import { uniqueId } from '../../helpers/utils/utils';
+import { serializeListTerms } from '../../helpers/vocabulary/vocabulary';
 import models from '../../models';
 
 export default [
@@ -166,8 +167,18 @@ export default [
           if (!controlpanel) {
             throw new RequestException(404, { error: req.i18n('Not found.') });
           }
+          // Lists with a vocabulary are sent as terms, like plone.restapi
+          const json: any = await controlpanel.toJson(req, true);
           return {
-            json: await controlpanel.toJson(req, true),
+            json: {
+              ...json,
+              data: await serializeListTerms(
+                json.data,
+                controlpanel.schema,
+                req,
+                trx,
+              ),
+            },
           };
       }
     },
@@ -319,10 +330,11 @@ export default [
     handler: async (req: Request, trx: Knex.Transaction) => {
       const Controlpanel = models.get('Controlpanel');
 
-      // Make a copy
-      let json = { ...req.body };
-
       const controlpanel = await Controlpanel.fetchById(req.params.id, {}, trx);
+
+      // Make a copy, terms of fields with a vocabulary are stored by their
+      // token, so clients can send back the terms they read
+      let json = normalizeFields({ ...req.body }, controlpanel.schema);
 
       // Keep stored passwords when no new value is sent, they are never
       // returned so clients send them back empty

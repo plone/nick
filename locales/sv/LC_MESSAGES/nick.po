@@ -550,13 +550,13 @@ msgid "Contains"
 msgstr "Innehåller"
 
 #. Default: "Content"
-#: src/routes/controlpanels/controlpanels.ts:156
+#: src/routes/controlpanels/controlpanels.ts:157
 msgctxt "Routes|Controlpanels"
 msgid "Content"
 msgstr "Innehåll"
 
 #. Default: "Content Types"
-#: src/routes/controlpanels/controlpanels.ts:155
+#: src/routes/controlpanels/controlpanels.ts:156
 #: src/profiles/core/controlpanels/dexterity-types.json:3
 msgctxt "Routes|Controlpanels"
 msgid "Content Types"
@@ -1294,8 +1294,8 @@ msgid "Invalid depth."
 msgstr ""
 
 #. Default: "Invalid move."
-#: src/routes/controlpanels/controlpanels.ts:537
-#: src/routes/controlpanels/controlpanels.ts:590
+#: src/routes/controlpanels/controlpanels.ts:549
+#: src/routes/controlpanels/controlpanels.ts:602
 msgctxt "Routes|Controlpanels"
 msgid "Invalid move."
 msgstr ""
@@ -1812,17 +1812,17 @@ msgstr ""
 #. Default: "Not found."
 #: src/routes/content/content.ts:257
 #: src/routes/content/content.ts:585
-#: src/routes/controlpanels/controlpanels.ts:167
-#: src/routes/controlpanels/controlpanels.ts:375
-#: src/routes/controlpanels/controlpanels.ts:412
-#: src/routes/controlpanels/controlpanels.ts:444
-#: src/routes/controlpanels/controlpanels.ts:463
-#: src/routes/controlpanels/controlpanels.ts:494
-#: src/routes/controlpanels/controlpanels.ts:530
-#: src/routes/controlpanels/controlpanels.ts:582
-#: src/routes/controlpanels/controlpanels.ts:630
-#: src/routes/controlpanels/controlpanels.ts:677
-#: src/routes/controlpanels/controlpanels.ts:715
+#: src/routes/controlpanels/controlpanels.ts:168
+#: src/routes/controlpanels/controlpanels.ts:387
+#: src/routes/controlpanels/controlpanels.ts:424
+#: src/routes/controlpanels/controlpanels.ts:456
+#: src/routes/controlpanels/controlpanels.ts:475
+#: src/routes/controlpanels/controlpanels.ts:506
+#: src/routes/controlpanels/controlpanels.ts:542
+#: src/routes/controlpanels/controlpanels.ts:594
+#: src/routes/controlpanels/controlpanels.ts:642
+#: src/routes/controlpanels/controlpanels.ts:689
+#: src/routes/controlpanels/controlpanels.ts:727
 #: src/routes/email/email.ts:24
 #: src/routes/email/email.ts:90
 #: src/routes/groups/groups.ts:37
