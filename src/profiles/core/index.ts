@@ -127,6 +127,7 @@ import { reindex_security } from '../../scheduled_jobs/actions/reindex_security'
 // Routes
 import routes from '../../routes';
 import actionsRoutes from '../../routes/actions/actions';
+import addonsRoutes from '../../routes/addons/addons';
 import aiRoutes from '../../routes/ai/ai';
 import aliasesRoutes from '../../routes/aliases/aliases';
 import authenticationRoutes from '../../routes/authentication/authentication';
@@ -331,6 +332,7 @@ export function init(): void {
   // Routes
   routes.register(contentRoutes); // Register content routes first as they are the fallback
   routes.register(actionsRoutes);
+  routes.register(addonsRoutes);
   routes.register(aiRoutes);
   routes.register(aliasesRoutes);
   routes.register(authenticationRoutes);

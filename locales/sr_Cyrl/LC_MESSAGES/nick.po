@@ -98,6 +98,12 @@ msgctxt "Profiles|Ai|Controlpanels"
 msgid "Add prompt"
 msgstr "Додај упит"
 
+#. Default: "Add-ons can’t be uninstalled."
+#: src/routes/addons/addons.ts:197
+msgctxt "Routes|Addons"
+msgid "Add-ons can’t be uninstalled."
+msgstr ""
+
 #. Default: "Additional items"
 #: src/profiles/core/controlpanels/navigation.json:32
 msgctxt "Profiles|Core|Controlpanels|Navigation"
@@ -1810,6 +1816,7 @@ msgid "Not found"
 msgstr ""
 
 #. Default: "Not found."
+#: src/routes/addons/addons.ts:59
 #: src/routes/content/content.ts:226
 #: src/routes/content/content.ts:554
 #: src/routes/controlpanels/controlpanels.ts:168
@@ -1847,7 +1854,7 @@ msgstr ""
 #: src/routes/users/users.ts:502
 #: src/routes/users/users.ts:577
 #: src/routes/vocabularies/vocabularies.ts:65
-msgctxt "Routes|Content"
+msgctxt "Routes|Addons"
 msgid "Not found."
 msgstr "Није пронађено."
 
@@ -2724,6 +2731,12 @@ msgstr "JSON репрезентација распореда блокова об
 #: src/constants/userschema.ts:27
 msgctxt "Constants|Userschema"
 msgid "The URL for your external home page, if you have one."
+msgstr ""
+
+#. Default: "The add-on is installed already."
+#: src/routes/addons/addons.ts:182
+msgctxt "Routes|Addons"
+msgid "The add-on is installed already."
 msgstr ""
 
 #. Default: "The address of your local SMTP (outgoing email) server. Usually 'localhost', unless you use an external server to send email."
