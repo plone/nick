@@ -45,6 +45,47 @@ describe('Groups', () => {
     expect(limited.body).toHaveLength(1);
   });
 
+  it('should search groups by title', async () => {
+    await request(app)
+      .post('/@groups')
+      .set('Authorization', auth)
+      .send({ groupname: 'nicks', title: 'Nearly Headless Nicks' })
+      .expect(201);
+    for (const query of ['headless', 'HEADLESS', 'Nearly Head']) {
+      const res = await request(app)
+        .get(`/@groups?query=${encodeURIComponent(query)}`)
+        .set('Authorization', auth)
+        .expect(200);
+      expect(res.body.map((group: any) => group.id)).toEqual(['nicks']);
+    }
+  });
+
+  it('should escape wildcards in the query', async () => {
+    await request(app)
+      .post('/@groups')
+      .set('Authorization', auth)
+      .send({ groupname: 'nicks', title: '100% Nicks' })
+      .expect(201);
+    const percent = await request(app)
+      .get(`/@groups?query=${encodeURIComponent('0%')}`)
+      .set('Authorization', auth)
+      .expect(200);
+    expect(percent.body.map((group: any) => group.id)).toEqual(['nicks']);
+    for (const query of ['%%', '__', '\\\\']) {
+      const res = await request(app)
+        .get(`/@groups?query=${encodeURIComponent(query)}`)
+        .set('Authorization', auth)
+        .expect(200);
+      expect(res.body).toEqual([]);
+    }
+  });
+
+  it('should get an error when the query is too short', () =>
+    request(app)
+      .get('/@groups?query=a')
+      .set('Authorization', auth)
+      .expect(400));
+
   it('should get an error when not logged in', () =>
     testRequest(app, 'groups/list_anonymous'));
 

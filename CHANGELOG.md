@@ -2,6 +2,14 @@
 
 ## 3.1.2 (unreleased)
 
+### Breaking
+
+- Send the `groups` of a user in `@users` (and `@principals`) like plone.restapi: an object with `@id`, `items` and `items_total`, whose items have the `id` and the `title` of the group, instead of a list of group ids. Unlike plone.restapi, the `title` is the title of the group, not its id. Creating a user with `POST @users` now returns its roles and groups too @sneridagh
+
+### Bugfix
+
+- Match `GET @groups?query=` against the title of the groups too, not only their id, ignoring case, like `search` in `@users` @sneridagh
+
 ## 3.1.1 (2026-12-06)
 
 ### Bugfix
