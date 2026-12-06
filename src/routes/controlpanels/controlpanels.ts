@@ -324,6 +324,26 @@ export default [
 
       const controlpanel = await Controlpanel.fetchById(req.params.id, {}, trx);
 
+      // Required fields can't be emptied, like the site title
+      const errors = (controlpanel.schema?.required || [])
+        .filter(
+          (field: string) =>
+            Object.hasOwn(json, field) &&
+            (json[field] === null ||
+              typeof json[field] === 'undefined' ||
+              (typeof json[field] === 'string' && json[field].trim() === '')),
+        )
+        .map((field: string) => ({
+          field,
+          message: req.i18n('Required input is missing.'),
+          error: 'ValidationError',
+        }));
+      if (errors.length > 0) {
+        throw new RequestException(400, {
+          message: JSON.stringify(errors),
+        });
+      }
+
       // Keep stored passwords when no new value is sent, they are never
       // returned so clients send them back empty
       controlpanel.getPasswordFields().forEach((field: string) => {

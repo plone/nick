@@ -1,0 +1,7 @@
+{
+  "id": "site",
+  "schema": {
+    "required": ["site_title"]
+  },
+  "data": {}
+}
