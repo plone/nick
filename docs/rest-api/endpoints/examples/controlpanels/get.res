@@ -6,10 +6,10 @@ Content-Type: application/json
   "group": "General",
   "title": "Mail",
   "data": {
-    "host": "localhost",
-    "pass": null,
-    "port": 25,
-    "user": "",
+    "smtp_host": "localhost",
+    "smtp_pass": null,
+    "smtp_port": 25,
+    "smtp_userid": "",
     "debug": true,
     "secure": true,
     "email_from_name": "Webmaster",
@@ -17,18 +17,18 @@ Content-Type: application/json
     "transport": "smtp"
   },
   "schema": {
-    "required": ["host", "port", "email_from_name", "email_from_address"],
+    "required": ["smtp_host", "smtp_port", "email_from_name", "email_from_address"],
     "fieldsets": [
       {
         "id": "default",
         "title": "Default",
         "fields": [
           "transport",
-          "host",
-          "port",
+          "smtp_host",
+          "smtp_port",
           "secure",
-          "user",
-          "pass",
+          "smtp_userid",
+          "smtp_pass",
           "email_from_name",
           "email_from_address",
           "debug"
@@ -41,25 +41,25 @@ Content-Type: application/json
       }
     ],
     "properties": {
-      "host": {
+      "smtp_host": {
         "type": "string",
         "title": "SMTP server",
         "default": "localhost",
         "description": "The address of your local SMTP (outgoing email) server. Usually 'localhost', unless you use an external server to send email."
       },
-      "pass": {
+      "smtp_pass": {
         "type": "string",
         "title": "ESMTP password",
         "widget": "password",
         "description": "The password for the ESMTP user account."
       },
-      "port": {
+      "smtp_port": {
         "type": "integer",
         "title": "SMTP port",
         "default": 25,
         "description": "The port of your local SMTP (outgoing email) server. Usually '25'."
       },
-      "user": {
+      "smtp_userid": {
         "type": "string",
         "title": "ESMTP username",
         "description": "Username for authentication to your email server. Not required unless you are using ESMTP."

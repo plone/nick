@@ -27,11 +27,11 @@ describe('Mail', () => {
     vi.spyOn(Controlpanel, 'fetchById').mockResolvedValue({
       data: {
         debug: false,
-        host: 'smtp.example.com',
-        port: 587,
+        smtp_host: 'smtp.example.com',
+        smtp_port: 587,
         secure: true,
-        user: 'user@example.com',
-        pass: 'password',
+        smtp_userid: 'user@example.com',
+        smtp_pass: 'password',
       },
     } as any);
 
@@ -49,7 +49,15 @@ describe('Mail', () => {
       {} as any,
     );
 
-    expect(nodemailer.createTransport).toHaveBeenCalled();
+    expect(nodemailer.createTransport).toHaveBeenCalledWith({
+      host: 'smtp.example.com',
+      port: 587,
+      secure: true,
+      auth: {
+        user: 'user@example.com',
+        pass: 'password',
+      },
+    });
     expect(sendMailSpy).toHaveBeenCalled();
   });
 
@@ -87,11 +95,11 @@ describe('Mail', () => {
     vi.spyOn(Controlpanel, 'fetchById').mockResolvedValue({
       data: {
         debug: true,
-        host: 'smtp.example.com',
-        port: 587,
+        smtp_host: 'smtp.example.com',
+        smtp_port: 587,
         secure: true,
-        user: 'user@example.com',
-        pass: 'password',
+        smtp_userid: 'user@example.com',
+        smtp_pass: 'password',
       },
     } as any);
 
@@ -288,11 +296,11 @@ describe('Mail with Microsoft 365', () => {
       data: {
         debug: false,
         transport: 'smtp',
-        host: 'smtp.example.com',
-        port: 587,
+        smtp_host: 'smtp.example.com',
+        smtp_port: 587,
         secure: true,
-        user: 'user@example.com',
-        pass: 'password',
+        smtp_userid: 'user@example.com',
+        smtp_pass: 'password',
       },
     } as any);
     const sendMailSpy = vi.fn().mockResolvedValue({ messageId: 'test-id' });

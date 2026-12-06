@@ -82,22 +82,22 @@ describe('Controlpanels', () => {
         .set('Accept', 'application/json')
         .set('Authorization', `Bearer ${adminToken}`);
     await admin(request(app).patch('/@controlpanels/mail'))
-      .send({ pass: 'secret' })
+      .send({ smtp_pass: 'secret' })
       .expect(204);
 
     // The password is not returned
     const res = await admin(request(app).get('/@controlpanels/mail')).expect(
       200,
     );
-    expect(res.body.data.pass).toBeNull();
+    expect(res.body.data.smtp_pass).toBeNull();
 
     // Sending the form back without a password keeps it
     await admin(request(app).patch('/@controlpanels/mail'))
-      .send({ ...res.body.data, host: 'mail.example.com' })
+      .send({ ...res.body.data, smtp_host: 'mail.example.com' })
       .expect(204);
     const mail = await Controlpanel.fetchById('mail', {}, global.txn!);
-    expect(mail.data.pass).toBe('secret');
-    expect(mail.data.host).toBe('mail.example.com');
+    expect(mail.data.smtp_pass).toBe('secret');
+    expect(mail.data.smtp_host).toBe('mail.example.com');
   });
 
   it('should send lists with a vocabulary as terms', async () => {

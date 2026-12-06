@@ -9,7 +9,7 @@ const { data } = await cli.updateControlpanel({
   token: login.data.token,
   path: '/@controlpanels/mail',
   data: {
-    host: 'mail.someserver.com',
-    port: 25,
+    smtp_host: 'mail.someserver.com',
+    smtp_port: 25,
   },
 });

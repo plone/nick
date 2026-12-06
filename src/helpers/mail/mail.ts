@@ -17,11 +17,11 @@ import models from '../../models';
 interface MailConfig {
   debug: boolean;
   transport?: 'smtp' | 'microsoft365';
-  host: string;
-  port: number;
+  smtp_host: string;
+  smtp_port: number;
   secure: boolean;
-  user: string;
-  pass: string;
+  smtp_userid: string;
+  smtp_pass: string;
   email_from_address?: string;
   oauth_client_id?: string;
   oauth_tenant_id?: string;
@@ -182,12 +182,12 @@ export async function sendMail(
   } else {
     // Set mailserver
     transporter = nodemailer.createTransport({
-      host: config.host,
-      port: config.port,
+      host: config.smtp_host,
+      port: config.smtp_port,
       secure: config.secure,
       auth: {
-        user: config.user,
-        pass: config.pass,
+        user: config.smtp_userid,
+        pass: config.smtp_pass,
       },
     });
   }

@@ -1,0 +1,7 @@
+{
+  "id": "@plone/nick:core",
+  "title": "Nick Core",
+  "description": "Core functionality of Nick",
+  "version": 1022,
+  "upgrade": "Use Plone's field names in the mail control panel."
+}
