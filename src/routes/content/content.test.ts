@@ -945,6 +945,41 @@ describe('Content', () => {
       .expect(200);
   });
 
+  it('should make the default image scales', async () => {
+    vi.mocked(validate).mockReturnValue(true);
+    await request(app)
+      .post('/news')
+      .set('Accept', 'application/json')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        '@type': 'Image',
+        id: 'scaled',
+        title: 'Scaled',
+        image: {
+          data: png,
+          encoding: 'base64',
+          'content-type': 'image/png',
+          filename: 'scaled.png',
+        },
+      })
+      .expect(201);
+    for (const scale of [
+      'large',
+      'teaser',
+      'preview',
+      'mini',
+      'thumb',
+      'tile',
+      'icon',
+      'listing',
+    ]) {
+      await request(app)
+        .get(`/news/scaled/@@images/image/${scale}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(200);
+    }
+  });
+
   it('should check the permissions on the sources of copy and move', async () => {
     const admin = (req: request.Test) =>
       req

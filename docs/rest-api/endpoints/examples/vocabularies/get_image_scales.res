@@ -9,6 +9,10 @@ Content-Type: application/json
       "token": "large"
     },
     {
+      "title": "teaser",
+      "token": "teaser"
+    },
+    {
       "title": "preview",
       "token": "preview"
     },
@@ -33,5 +37,5 @@ Content-Type: application/json
       "token": "listing"
     }
   ],
-  "items_total": 7
+  "items_total": 8
 }

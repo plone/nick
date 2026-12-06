@@ -2,6 +2,10 @@
 
 ## 3.1.2 (unreleased)
 
+### Feature
+
+- Add the `teaser` image scale (600) of Plone 6 to the default image scales, so Plone frontends that ask for it, like the image widget of Plone Aurora, get an image. The scales are made when an image is uploaded, so images uploaded before don't have it; sites which set `imageScales` in their configuration keep their scales @sneridagh
+
 ### Bugfix
 
 - Match `GET @groups?query=` against the title of the groups too, not only their id, ignoring case, like `search` in `@users` @sneridagh
