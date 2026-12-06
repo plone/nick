@@ -2,6 +2,10 @@
 
 ## 3.1.2 (unreleased)
 
+### Bugfix
+
+- Keep the extension in the id of an uploaded file or image whose title is its file name, like the url normalizer of Plone: `photo.png` gives `photo.png` instead of `photo-png`, and a second one `photo-1.png`. Ids generated from other titles stay as they are, so `Release 1.0` still gives `release-1-0` @sneridagh
+
 ## 3.1.1 (2026-12-06)
 
 ### Bugfix
