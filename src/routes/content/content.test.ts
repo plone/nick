@@ -481,6 +481,32 @@ describe('Content', () => {
     expect(res.body.title).toBe('\u00e9 acute');
   });
 
+  it('should store the terms of choice fields by their token', async () => {
+    const admin = (req: request.Test) =>
+      req
+        .set('Accept', 'application/json')
+        .set('Authorization', `Bearer ${adminToken}`);
+
+    // A client sends back the terms it read
+    await admin(request(app).patch('/news'))
+      .send({
+        language: { token: 'en', title: 'English' },
+        subjects: [{ token: 'Plone', title: 'Plone' }],
+      })
+      .expect(204);
+    const res = await admin(request(app).get('/news')).expect(200);
+    expect(res.body.language).toStrictEqual({ token: 'en', title: 'English' });
+    expect(res.body.subjects).toStrictEqual(['Plone']);
+
+    // Tokens keep working
+    await admin(request(app).patch('/news'))
+      .send({ language: 'nl' })
+      .expect(204);
+    expect(
+      (await admin(request(app).get('/news')).expect(200)).body.language,
+    ).toStrictEqual({ token: 'nl', title: 'Nederlands' });
+  });
+
   it('should accept the uuid as UID', async () => {
     const post = (UID: any) =>
       request(app)

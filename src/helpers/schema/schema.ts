@@ -10,6 +10,7 @@ import { isUndefined } from 'es-toolkit/compat';
 
 // Internal imports
 import { Fieldset, Property, Schema, Request } from '../../types';
+import { termToken } from '../utils/utils';
 
 /**
  * Merge schemas
@@ -215,8 +216,26 @@ export function validateFields(
 }
 
 /**
- * Normalize the strings of field values to the NFC unicode form, as Plone
- * does for text fields.
+ * Check if a property is a field with a vocabulary or choices (a Choice).
+ * @method isChoice
+ * @param {Property} property Property to check.
+ * @returns {boolean} True if the property is a choice.
+ */
+function isChoice(property: Property | undefined): boolean {
+  return (
+    !!property &&
+    (property.factory === 'Choice' ||
+      'vocabulary' in property ||
+      'choices' in property)
+  );
+}
+
+/**
+ * Normalize field values: strings are normalized to the NFC unicode form, as
+ * Plone does for text fields, and the terms (`{ token, title }`) of fields
+ * with a vocabulary, or of the items of lists with a vocabulary, are stored
+ * by their token, like plone.restapi, so a client can send back what it
+ * read.
  * @method normalizeFields
  * @param {Object} data Field values.
  * @param {Schema} schema Schema object.
@@ -227,9 +246,15 @@ export function normalizeFields(
   schema: Schema,
 ): Record<string, any> {
   const properties: Record<string, Property> = schema.properties || {};
-  return mapValues(data, (value: any, field: string) =>
-    typeof value === 'string' && properties[field]?.type === 'string'
-      ? value.normalize('NFC')
-      : value,
-  );
+  return mapValues(data, (value: any, field: string) => {
+    const property = properties[field];
+    if (typeof value === 'string' && property?.type === 'string') {
+      return value.normalize('NFC');
+    }
+    // A list of terms, like the tags of `subjects`, is a list of tokens
+    if (isChoice(property) || isChoice(property?.items)) {
+      return Array.isArray(value) ? value.map(termToken) : termToken(value);
+    }
+    return value;
+  });
 }

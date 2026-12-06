@@ -6,6 +6,8 @@
 
 - Match `GET @groups?query=` against the title of the groups too, not only their id, ignoring case, like `search` in `@users` @sneridagh
 - Return a 404 instead of a 500 for an unknown field or scale in `@@images/<field>/<scale>`, `@@images/<field>`, `@@download/<field>` and `@@videos/<field>`, like Plone @sneridagh
+- Store a vocabulary term (`{ token, title }`) sent for a field with a vocabulary by its token, like plone.restapi, instead of storing the JSON of the term: `language`, choice fields and lists with a vocabulary, like `subjects`, accept a term or a token, so a client can send back what it read, like the select widget of Plone Aurora @sneridagh
+
 ### Breaking
 
 - Send the `groups` of a user in `@users` (and `@principals`) like plone.restapi: an object with `@id`, `items` and `items_total`, whose items have the `id` and the `title` of the group, instead of a list of group ids. Unlike plone.restapi, the `title` is the title of the group, not its id. Creating a user with `POST @users` now returns its roles and groups too @sneridagh

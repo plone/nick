@@ -50,6 +50,7 @@ import {
   mapAsync,
   parseRange,
   pasteId,
+  termToken,
   uniqueId,
 } from '../../helpers/utils/utils';
 import models from '../../models';
@@ -1040,7 +1041,7 @@ export default [
         // The language of the container, like plone.app.multilingual
         language:
           req.body.language !== undefined
-            ? req.body.language
+            ? termToken(req.body.language)
             : req.document.language,
         modified: created,
         version: 0,
@@ -1361,7 +1362,7 @@ export default [
               : req.document.position_in_parent,
           language:
             req.body.language !== undefined
-              ? req.body.language
+              ? termToken(req.body.language)
               : req.document.language,
           version,
           modified,

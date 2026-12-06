@@ -10,7 +10,12 @@ import type { Request, Schema } from '../../types';
 import { describe, it, expect, vi } from 'vitest';
 
 // Internal imports
-import { mergeSchemas, translateSchema, schemaToHtml } from './schema';
+import {
+  mergeSchemas,
+  normalizeFields,
+  translateSchema,
+  schemaToHtml,
+} from './schema';
 
 describe('schema', () => {
   describe('mergeSchemas', () => {
@@ -154,6 +159,72 @@ describe('schema', () => {
       };
       const result = schemaToHtml(schema, {});
       expect(result).toContain('<th colspan="2">Custom</th>');
+    });
+  });
+
+  describe('normalizeFields', () => {
+    const schema: Schema = {
+      fieldsets: [],
+      properties: {
+        title: { title: 'Title', type: 'string' },
+        language: {
+          title: 'Language',
+          type: 'string',
+          factory: 'Choice',
+          vocabulary: { '@id': 'availableLanguages' },
+        },
+        subjects: {
+          title: 'Tags',
+          type: 'string',
+          factory: 'Choice',
+          vocabulary: { '@id': 'subjects' },
+        },
+        color: { title: 'Color', type: 'string', choices: [['red', 'Red']] },
+        types: {
+          title: 'Types',
+          type: 'array',
+          items: {
+            title: '',
+            factory: 'Choice',
+            vocabulary: { '@id': 'types' },
+          },
+        },
+        data: { title: 'Data', type: 'object' },
+      },
+    };
+
+    it('normalizes strings to the NFC form', () => {
+      expect(normalizeFields({ title: 'Cafe\u0301' }, schema).title).toBe(
+        'Caf\u00e9',
+      );
+    });
+
+    it('stores the terms of fields with a vocabulary by their token', () => {
+      expect(
+        normalizeFields(
+          {
+            language: { token: 'en', title: 'English' },
+            subjects: [{ token: 'Plone', title: 'Plone' }, 'Nick'],
+            color: { token: 'red', title: 'Red' },
+            types: [{ token: 'Document', title: 'Page' }, 'Event'],
+          },
+          schema,
+        ),
+      ).toStrictEqual({
+        language: 'en',
+        subjects: ['Plone', 'Nick'],
+        color: 'red',
+        types: ['Document', 'Event'],
+      });
+    });
+
+    it('keeps tokens and the values of other fields', () => {
+      const data = {
+        language: 'en',
+        types: ['Document'],
+        data: { token: 'x', title: 'X' },
+      };
+      expect(normalizeFields(data, schema)).toStrictEqual(data);
     });
   });
 });
