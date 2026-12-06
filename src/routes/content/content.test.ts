@@ -170,6 +170,141 @@ describe('Content', () => {
     ]);
   });
 
+  it('should refresh the image data of teaser and image blocks on read', async () => {
+    const Document = models.get('Document');
+    vi.mocked(validate).mockReturnValue(true);
+    const imageUuid = uuid();
+    const targetUid = '5f0e6a2e-7a4c-4b8e-9d3a-1f2b3c4d5e6f';
+    await request(app)
+      .post('/news')
+      .set('Accept', 'application/json')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        '@type': 'Image',
+        id: 'portrait',
+        uuid: targetUid,
+        title: 'Portrait',
+        image: {
+          data: png,
+          encoding: 'base64',
+          'content-type': 'image/png',
+          filename: 'portrait.png',
+        },
+      })
+      .expect(201);
+
+    // Image data copied from another site, with scales which don't resolve
+    const stale = {
+      image: [
+        {
+          download: '@@images/image-32-bc0845efb8df17c622e5a5d0f73c6bb2.jpeg',
+          scales: {},
+        },
+      ],
+    };
+    const teaser = (id: string) => ({
+      '@type': 'teaser',
+      title: 'Teaser',
+      href: [
+        {
+          '@id': id,
+          title: 'Target',
+          image_field: 'image',
+          image_scales: stale,
+        },
+      ],
+    });
+    const image = (url: string) => ({
+      '@type': 'image',
+      url,
+      image_field: 'image',
+      image_scales: stale,
+    });
+    const node = (block: any) => ({
+      type: 'ploneBlock',
+      ...block,
+      children: [{ text: '' }],
+    });
+    await request(app)
+      .post('/news')
+      .set('Accept', 'application/json')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        '@type': 'Page',
+        id: 'teasers',
+        title: 'Teasers',
+        blocks: {
+          teaser: teaser('/news/portrait'),
+          resolveuid: teaser(`../resolveuid/${targetUid}`),
+          image: image('/news/portrait'),
+          missingTeaser: teaser('/news/gone'),
+          missingImage: image('/news/gone/@@images/image'),
+          main: {
+            '@type': 'plate',
+            value: [
+              { type: 'title', children: [{ text: 'Teasers' }] },
+              node(teaser('/news/portrait')),
+              {
+                type: 'blockquote',
+                children: [node(image('/news/portrait'))],
+              },
+              node(teaser('/news/gone')),
+            ],
+          },
+        },
+        blocks_layout: { items: ['teaser', 'image'] },
+      })
+      .expect(201);
+
+    const res = await request(app)
+      .get('/news/teasers')
+      .set('Accept', 'application/json')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    const { blocks } = res.body;
+    const fresh = (data: any) => {
+      expect(data.image_field).toBe('image');
+      expect(data.image_scales.image[0].download).toBe(
+        `@@images/${imageUuid}.png`,
+      );
+      expect(data.image_scales.image[0].width).toBe(1);
+    };
+
+    // Classic blocks
+    fresh(blocks.teaser.href[0]);
+    expect(blocks.teaser.href[0].title).toBe('Target');
+    fresh(blocks.resolveuid.href[0]);
+    fresh(blocks.image);
+    expect(blocks.image.url).toBe('/news/portrait');
+
+    // Blocks wrapped in Plate nodes, also nested in other elements
+    const value = blocks.main.value;
+    fresh(value[1].href[0]);
+    fresh(value[2].children[0]);
+    expect(value[2].children[0].type).toBe('ploneBlock');
+
+    // Missing targets keep their data but lose the stale scales
+    expect(blocks.missingTeaser.href[0]).toEqual({
+      '@id': '/news/gone',
+      title: 'Target',
+      image_field: 'image',
+    });
+    expect(blocks.missingImage.image_scales).toBeUndefined();
+    expect(blocks.missingImage.url).toBe('/news/gone/@@images/image');
+    expect(value[3].href[0].image_scales).toBeUndefined();
+
+    // The stored data is left untouched
+    const document = await Document.fetchOne(
+      { path: '/news/teasers' },
+      {},
+      global.txn!,
+    );
+    expect(document.json.blocks.teaser.href[0].image_scales).toEqual(stale);
+    expect(document.json.blocks.main.value[1].href[0].image_scales).toEqual(
+      stale,
+    );
+  });
+
   it('should ignore a workflow history sent on create', async () => {
     const Document = models.get('Document');
     await request(app)

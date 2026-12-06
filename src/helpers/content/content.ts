@@ -18,6 +18,8 @@ import { vision } from '../ai/ai';
 import blocks from '../../blocks';
 import config from '../config/config';
 import { readProfileFile, writeFile, writeImage } from '../fs/fs';
+import { isPlateRegion } from '../../blocks/plate/plate';
+import { mapPlateBlocks } from '../plate/plate';
 import { getFactoryFields } from '../schema/schema';
 import { mapAsync } from '../utils/utils';
 import { getUrl, getUrlByPath } from '../../helpers/url/url';
@@ -359,7 +361,52 @@ export async function handleBlocks(json: Json): Promise<Json> {
 }
 
 /**
- * Handle block references
+ * Pattern of a `resolveuid` link, like `../resolveuid/<uid>`.
+ * @constant RESOLVEUID
+ */
+const RESOLVEUID = /(?:^|\/)resolveuid\/([0-9a-f-]{32,36})/i;
+
+/**
+ * Find how a block refers to its target: by UID, from a `UID` key or a
+ * `resolveuid` link, or by path. Links to other sites refer to nothing.
+ * @method getBlockTarget
+ * @param {any} url Url or path of the target.
+ * @param {any} uid UID of the target.
+ * @returns {Object | undefined} Where clause of the target in the catalog.
+ */
+function getBlockTarget(
+  url: any,
+  uid?: any,
+): Record<string, string> | undefined {
+  if (typeof uid === 'string' && uid) {
+    return { UID: uid };
+  }
+  if (typeof url !== 'string') {
+    return undefined;
+  }
+  const resolveuid = url.match(RESOLVEUID);
+  if (resolveuid) {
+    return { UID: resolveuid[1] };
+  }
+  if (!url.startsWith('/')) {
+    return undefined;
+  }
+  // Strip links to an image or file of the target and trailing slashes
+  const path = url.replace(/\/@@(images|download)(\/.*)?$/, '');
+  return { _path: path.replace(/\/+$/, '') || '/' };
+}
+
+/**
+ * Handle block references, refresh the image data of the targets of blocks
+ * when the content is read, like the block serializers of plone.restapi, so
+ * stale image scales, like those of content copied from another site, never
+ * reach the frontend. The stored data is left untouched.
+ *
+ * The `href` of blocks (like teasers), the `image` of slides and the `url` of
+ * image blocks get the `image_field` and `image_scales` of their target, in
+ * classic blocks, in the blocks of containers (like grids) and in the blocks
+ * wrapped in the `ploneBlock` nodes of Plate regions. When the target no
+ * longer exists, only the stale `image_scales` are dropped.
  * @method handleBlockReferences
  * @param {Json} json Current json object.
  * @param {Knex.Transaction} trx Transaction object.
@@ -370,74 +417,112 @@ export async function handleBlockReferences(
   trx: Knex.Transaction,
 ): Promise<Json> {
   const Catalog = models.get('Catalog');
-  // Make a copy of the json data
-  const output = { ...json };
 
-  const extendHref = async (
-    href: BlockHref,
-    trx: Knex.Transaction,
-  ): Promise<BlockHref> => {
+  // Refresh the image data of a reference to a target
+  const refreshImage = async <T extends Record<string, any>>(
+    data: T,
+    url: any,
+    uid?: any,
+  ): Promise<T> => {
+    const where = getBlockTarget(url, uid);
+    if (!where) {
+      return data;
+    }
     const target: InstanceType<typeof Catalog> = await Catalog.fetchOne(
-      { _path: href['@id'] },
+      { ...where, _deleted: false },
       {},
       trx,
     );
     if (target) {
       return {
-        ...href,
+        ...data,
         image_field: target.image_field,
         image_scales: target.image_scales,
       };
     }
-    return href;
+    // The target is gone, only drop the scales which can't resolve
+    const { image_scales: _stale, ...rest } = data;
+    return rest as T;
   };
 
-  if (output.blocks && isObject(output.blocks)) {
-    await Promise.all(
-      Object.keys(output.blocks).map(async (block) => {
-        if (!isObject(output.blocks?.[block])) {
-          return;
-        }
-        if (isObject(output.blocks?.[block].href)) {
-          output.blocks[block].href[0] = await extendHref(
-            output.blocks[block].href[0],
-            trx,
-          );
-        }
-        if (isObject(output.blocks?.[block].slides)) {
-          await Promise.all(
-            Object.keys(output.blocks[block].slides).map(
-              async (slide, index) => {
-                if (isObject(output.blocks?.[block].slides?.[index].image)) {
-                  output.blocks[block].slides[index].image[0] =
-                    await extendHref(
-                      output.blocks[block].slides[index].image[0],
-                      trx,
-                    );
-                }
-              },
-            ),
-          );
-        }
-        if (isObject(output.blocks?.[block].blocks)) {
-          await Promise.all(
-            Object.keys(output.blocks[block].blocks).map(async (subblock) => {
-              if (isObject(output.blocks?.[block].blocks?.[subblock]?.href)) {
-                output.blocks[block].blocks[subblock].href[0] =
-                  await extendHref(
-                    output.blocks[block].blocks[subblock].href[0],
-                    trx,
-                  );
-              }
-            }),
-          );
-        }
-      }),
-    );
-  }
+  // Refresh the first item of a list of references
+  const refreshHref = async (href: any): Promise<any> => {
+    if (!Array.isArray(href) || !isObject(href[0])) {
+      return href;
+    }
+    const first: any = href[0];
+    return [
+      await refreshImage(first, first['@id'], first.UID),
+      ...href.slice(1),
+    ];
+  };
 
-  // Return new json data
-  return output;
+  // Refresh a block, its slides and the blocks it contains
+  const refreshBlock = async (block: any): Promise<any> => {
+    if (!isObject(block)) {
+      return block;
+    }
+    let output: any = block;
+
+    // Plate region, refresh the wrapped blocks anywhere in the tree
+    if (isPlateRegion(output)) {
+      return Array.isArray(output.value)
+        ? {
+            ...output,
+            value: await mapPlateBlocks(output.value, refreshBlock),
+          }
+        : output;
+    }
+
+    // References of blocks, like teasers
+    if (Array.isArray(output.href)) {
+      output = { ...output, href: await refreshHref(output.href) };
+    }
+
+    // Image blocks
+    if (output['@type'] === 'image' && typeof output.url === 'string') {
+      output = await refreshImage(output, output.url);
+    }
+
+    // Images of slides
+    if (Array.isArray(output.slides)) {
+      output = {
+        ...output,
+        slides: await Promise.all(
+          output.slides.map(async (slide: any) =>
+            isObject(slide) && Array.isArray((slide as any).image)
+              ? { ...slide, image: await refreshHref((slide as any).image) }
+              : slide,
+          ),
+        ),
+      };
+    }
+
+    // Blocks of containers, like grids
+    if (isObject(output.blocks)) {
+      output = { ...output, blocks: await refreshBlocks(output.blocks) };
+    }
+
+    return output;
+  };
+
+  // Refresh all blocks of a mapping of blocks
+  const refreshBlocks = async (
+    blocks: Record<string, any>,
+  ): Promise<Record<string, any>> =>
+    Object.fromEntries(
+      await Promise.all(
+        Object.entries(blocks).map(async ([id, block]) => [
+          id,
+          await refreshBlock(block),
+        ]),
+      ),
+    );
+
+  if (!isObject(json.blocks)) {
+    return json;
+  }
+  return { ...json, blocks: await refreshBlocks(json.blocks!) };
 }
 
 export async function getComponents(
