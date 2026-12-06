@@ -5,6 +5,7 @@
 ### Feature
 
 - Add the `teaser` image scale (600) of Plone 6 to the default image scales, so Plone frontends that ask for it, like the image widget of Plone Aurora, get an image. The scales are made when an image is uploaded, so images uploaded before don't have it; sites which set `imageScales` in their configuration keep their scales @sneridagh
+- Add the `redirection` action (URL management) to `object_buttons`, so frontends offer the aliases form of an item @sneridagh
 - Add the `@portrait/<userid>` endpoint, which returns the portrait image of a user, and `@portrait` for the logged in user, like plone.restapi @sneridagh
 
 ### Bugfix
@@ -14,6 +15,7 @@
 - Keep the extension in the id of an uploaded file or image whose title is its file name, like the url normalizer of Plone: `photo.png` gives `photo.png` instead of `photo-png`, and a second one `photo-1.png`. Ids generated from other titles stay as they are, so `Release 1.0` still gives `release-1-0` @sneridagh
 - Make the site title required in the site control panel, like Plone: saving a control panel with an empty required field returns a 400. Run `pnpm seed:upgrade` (upgrade 1020) @sneridagh
 - Store a vocabulary term (`{ token, title }`) sent for a field with a vocabulary by its token, like plone.restapi, instead of storing the JSON of the term: `language`, choice fields and lists with a vocabulary, like `subjects`, accept a term or a token, so a client can send back what it read, like the select widget of Plone Aurora @sneridagh
+- Seed the actions of a profile which only has some of the categories @sneridagh
 
 ### Breaking
 

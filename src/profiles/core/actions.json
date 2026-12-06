@@ -58,6 +58,11 @@
       "id": "rename",
       "title:i18n": "Rename",
       "permission": "Modify"
+    },
+    {
+      "id": "redirection",
+      "title:i18n": "URL management",
+      "permission": "Modify"
     }
   ],
   "site_actions": [

@@ -1,0 +1,10 @@
+{
+  "object_buttons": [
+    {
+      "id": "redirection",
+      "title:i18n": "URL management",
+      "permission": "Modify",
+      "order": 5
+    }
+  ]
+}
