@@ -10,6 +10,8 @@
 
 - Match `GET @groups?query=` against the title of the groups too, not only their id, ignoring case, like `search` in `@users` @sneridagh
 - Return a 404 instead of a 500 for an unknown field or scale in `@@images/<field>/<scale>`, `@@images/<field>`, `@@download/<field>` and `@@videos/<field>`, like Plone @sneridagh
+- Keep the extension in the id of an uploaded file or image whose title is its file name, like the url normalizer of Plone: `photo.png` gives `photo.png` instead of `photo-png`, and a second one `photo-1.png`. Ids generated from other titles stay as they are, so `Release 1.0` still gives `release-1-0` @sneridagh
+
 ### Breaking
 
 - Send the `groups` of a user in `@users` (and `@principals`) like plone.restapi: an object with `@id`, `items` and `items_total`, whose items have the `id` and the `title` of the group, instead of a list of group ids. Unlike plone.restapi, the `title` is the title of the group, not its id. Creating a user with `POST @users` now returns its roles and groups too @sneridagh
