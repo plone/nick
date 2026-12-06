@@ -148,6 +148,50 @@ describe('User', () => {
     expect(limited.body.items).toHaveLength(1);
   });
 
+  it('should return the groups of a user with their titles', async () => {
+    const auth = `Bearer ${adminToken}`;
+    await request(app)
+      .post('/@groups')
+      .set('Authorization', auth)
+      .send({ groupname: 'nicks', title: 'The Nicks' })
+      .expect(201);
+    const created = await request(app)
+      .post('/@users')
+      .set('Authorization', auth)
+      .send({
+        username: 'groupnick',
+        email: 'groupnick@example.com',
+        password: 'secret123',
+        roles: ['Editor'],
+        groups: ['nicks', 'Administrators'],
+      })
+      .expect(201);
+    const groups = {
+      '@id': 'http://localhost:8080/@users/groupnick',
+      items: [
+        { id: 'Administrators', title: 'Administrators' },
+        { id: 'nicks', title: 'The Nicks' },
+      ],
+      items_total: 2,
+    };
+    expect(created.body.roles).toEqual(['Editor']);
+    expect(created.body.groups).toEqual(groups);
+
+    const user = await request(app)
+      .get('/@users/groupnick')
+      .set('Authorization', auth)
+      .expect(200);
+    expect(user.body.groups).toEqual(groups);
+    // Roles of the user are only its own roles, not those of its groups
+    expect(user.body.roles).toEqual(['Editor']);
+
+    const list = await request(app)
+      .get('/@users?query=groupnick')
+      .set('Authorization', auth)
+      .expect(200);
+    expect(list.body.items[0].groups).toEqual(groups);
+  });
+
   it('should get an error when not logged in', () =>
     testRequest(app, 'users/list_anonymous'));
 

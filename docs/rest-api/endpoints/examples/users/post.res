@@ -7,7 +7,13 @@ Location: http://localhost:8080/@users/headlessnick
   "id": "headlessnick",
   "fullname": "Nearly Headless Nick",
   "email": "nearly.headless.nick@example.com",
-  "roles": [],
+  "roles": [
+    "Contributor"
+  ],
   "username": "headlessnick",
-  "groups": []
+  "groups": {
+    "@id": "http://localhost:8080/@users/headlessnick",
+    "items": [],
+    "items_total": 0
+  }
 }

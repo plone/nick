@@ -139,6 +139,8 @@ The server will respond with a `200 OK` status code and the JSON representation 
 {% include_relative examples/users/get.res %}
 ```
 
+`roles` lists the roles given to the user itself, not those it gets from its groups. `groups` lists the groups the user is a member of, each with its `id` and `title`, like plone.restapi.
+
 Only users with Manager rights are allowed to get other users' information:
 
 ```http

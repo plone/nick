@@ -70,11 +70,21 @@ export default [
         });
       }
 
-      const groups = await Group.fetchAll(
-        query ? { id: ['ilike', `%${query.replace(/[\\%_]/g, '\\$&')}%`] } : {},
+      // Match the query against the id and the title, case-insensitive
+      const like = (value: string) => `%${value.replace(/[\\%_]/g, '\\$&')}%`;
+      let groupsQuery = Group.buildQuery(
+        {},
         { order: 'title', related: '_roles', limit },
         trx,
       );
+      if (query) {
+        groupsQuery = groupsQuery.where((builder: Knex.QueryBuilder) =>
+          builder
+            .whereILike('id', like(query))
+            .orWhereILike('title', like(query)),
+        );
+      }
+      const groups = new Group.collection(await groupsQuery);
       return {
         json: await groups.toJson(req),
         keys: ['groups'],
