@@ -11,6 +11,7 @@ Content-Type: application/json
       "location": "World",
       "fullname": "Admin",
       "email": "admin@example.com",
+      "portrait": null,
       "roles": [
         "Administrator"
       ],
@@ -26,6 +27,7 @@ Content-Type: application/json
       "id": "anonymous",
       "fullname": "Anonymous",
       "email": "anonymous@example.com",
+      "portrait": null,
       "roles": [
         "Anonymous"
       ],

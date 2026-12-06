@@ -109,6 +109,11 @@ export class User extends Model {
         items_total: groups.length,
       },
       ...self.json,
+      // The url of the portrait, like plone.restapi
+      portrait:
+        typeof self.json?.portrait?.uuid === 'string'
+          ? `${getRootUrl(req)}/@portrait/${self.id}`
+          : null,
     } as Json;
   }
 

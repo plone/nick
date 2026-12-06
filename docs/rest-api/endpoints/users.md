@@ -231,6 +231,31 @@ The password must be at least 8 characters long. A shorter password is refused w
 {% include_relative examples/users/patch_password_short.res %}
 ```
 
+## Portrait
+
+The `portrait` of a user is the URL of the portrait image, or `null` when the user has no portrait, like in plone.restapi:
+
+```json
+"portrait": "http://localhost:8080/@portrait/admin"
+```
+
+To set the portrait, send the image in a `PATCH` request to the URL of the user, like other image fields:
+
+```json
+{
+  "portrait": {
+    "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+    "encoding": "base64",
+    "content-type": "image/png",
+    "filename": "portrait.png"
+  }
+}
+```
+
+Sending `null` removes the portrait. Sending the URL of the portrait back, as a client read it, keeps the portrait as it is.
+
+`GET /@portrait/<userid>` returns the portrait image of a user, and `GET /@portrait` the portrait of the logged in user. When the user has no portrait, or doesn't exist, the server responds with a `404 Not Found`.
+
 ## Delete User
 
 Deleting a user never deletes content. The content the user owned, its children and the versions the user made are kept; their owner or actor is cleared, and history entries still show the id of the deleted user. Local roles, group memberships and tokens of the user are removed.

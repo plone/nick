@@ -234,7 +234,7 @@ msgid "An entity responsible for making this item available."
 msgstr "Entitas yang bertanggung jawab membuat item ini tersedia."
 
 #. Default: "An error occurred while creating the user."
-#: src/routes/users/users.ts:347
+#: src/routes/users/users.ts:428
 msgctxt "Routes|Users"
 msgid "An error occurred while creating the user."
 msgstr ""
@@ -486,7 +486,7 @@ msgid "Client secret"
 msgstr ""
 
 #. Default: "Client/server ordering mismatch."
-#: src/routes/content/content.ts:1189
+#: src/routes/content/content.ts:1158
 msgctxt "Routes|Content"
 msgid "Client/server ordering mismatch."
 msgstr ""
@@ -819,9 +819,9 @@ msgid "Document copied"
 msgstr ""
 
 #. Default: "Document locked"
-#: src/routes/content/content.ts:312
-#: src/routes/content/content.ts:1255
-#: src/routes/content/content.ts:1426
+#: src/routes/content/content.ts:281
+#: src/routes/content/content.ts:1224
+#: src/routes/content/content.ts:1395
 #: src/routes/history/history.ts:84
 #: src/routes/workflow/workflow.ts:121
 msgctxt "Routes|Content"
@@ -889,7 +889,7 @@ msgid "Effective date"
 msgstr "Tanggal efektif"
 
 #. Default: "Either a password or sendPasswordReset must be provided."
-#: src/routes/users/users.ts:284
+#: src/routes/users/users.ts:364
 msgctxt "Routes|Users"
 msgid "Either a password or sendPasswordReset must be provided."
 msgstr ""
@@ -1269,7 +1269,7 @@ msgid "Internal server error"
 msgstr "Kesalahan server internal"
 
 #. Default: "Invalid '@type' parameter. No content type with the name “{type}” found."
-#: src/routes/content/content.ts:920
+#: src/routes/content/content.ts:889
 msgctxt "Routes|Content"
 msgid "Invalid '@type' parameter. No content type with the name “{type}” found."
 msgstr ""
@@ -1420,7 +1420,7 @@ msgstr "Memungkinkan Anda mengunggah file ke situs."
 
 #. Default: "Limit must be a positive number."
 #: src/routes/groups/groups.ts:69
-#: src/routes/users/users.ts:201
+#: src/routes/users/users.ts:281
 msgctxt "Routes|Groups"
 msgid "Limit must be a positive number."
 msgstr ""
@@ -1810,8 +1810,8 @@ msgid "Not found"
 msgstr ""
 
 #. Default: "Not found."
-#: src/routes/content/content.ts:257
-#: src/routes/content/content.ts:585
+#: src/routes/content/content.ts:226
+#: src/routes/content/content.ts:554
 #: src/routes/controlpanels/controlpanels.ts:168
 #: src/routes/controlpanels/controlpanels.ts:407
 #: src/routes/controlpanels/controlpanels.ts:444
@@ -1842,9 +1842,10 @@ msgstr ""
 #: src/routes/types/types.ts:171
 #: src/routes/types/types.ts:329
 #: src/routes/types/types.ts:376
-#: src/routes/users/users.ts:168
-#: src/routes/users/users.ts:421
-#: src/routes/users/users.ts:495
+#: src/routes/users/users.ts:85
+#: src/routes/users/users.ts:248
+#: src/routes/users/users.ts:502
+#: src/routes/users/users.ts:577
 #: src/routes/vocabularies/vocabularies.ts:65
 msgctxt "Routes|Content"
 msgid "Not found."
@@ -1875,7 +1876,7 @@ msgid "Object is of wrong type."
 msgstr ""
 
 #. Default: "Object “{id}” is locked."
-#: src/routes/content/content.ts:1423
+#: src/routes/content/content.ts:1392
 msgctxt "Routes|Content"
 msgid "Object “{id}” is locked."
 msgstr ""
@@ -1947,16 +1948,16 @@ msgid "Password"
 msgstr ""
 
 #. Default: "Password reset request"
-#: src/routes/users/users.ts:128
-#: src/routes/users/users.ts:366
+#: src/routes/users/users.ts:208
+#: src/routes/users/users.ts:447
 msgctxt "Routes|Users"
 msgid "Password reset request"
 msgstr "Permintaan pengaturan ulang kata sandi"
 
 #. Default: "Password should be at least 8 characters long."
-#: src/routes/users/users.ts:64
-#: src/routes/users/users.ts:294
-#: src/routes/users/users.ts:431
+#: src/routes/users/users.ts:144
+#: src/routes/users/users.ts:374
+#: src/routes/users/users.ts:512
 msgctxt "Routes|Users"
 msgid "Password should be at least 8 characters long."
 msgstr ""
@@ -2107,7 +2108,7 @@ msgid "Prompts"
 msgstr "Prompt"
 
 #. Default: "Property '@type' is required."
-#: src/routes/content/content.ts:904
+#: src/routes/content/content.ts:873
 msgctxt "Routes|Content"
 msgid "Property '@type' is required."
 msgstr ""
@@ -2275,15 +2276,15 @@ msgstr ""
 
 #. Default: "Required input is missing."
 #: src/helpers/schema/schema.ts:179
-#: src/routes/content/content.ts:934
+#: src/routes/content/content.ts:903
 #: src/routes/controlpanels/controlpanels.ts:350
 msgctxt "Helpers|Schema"
 msgid "Required input is missing."
 msgstr ""
 
 #. Default: "Resource is locked."
-#: src/routes/content/content.ts:311
-#: src/routes/content/content.ts:1254
+#: src/routes/content/content.ts:280
+#: src/routes/content/content.ts:1223
 #: src/routes/workflow/workflow.ts:120
 msgctxt "Routes|Content"
 msgid "Resource is locked."
@@ -2639,7 +2640,7 @@ msgid "System group"
 msgstr "Grup sistem"
 
 #. Default: "System users"
-#: src/routes/users/users.ts:487
+#: src/routes/users/users.ts:569
 msgctxt "Routes|Users"
 msgid "System users"
 msgstr "Pengguna sistem"
@@ -2788,7 +2789,7 @@ msgid "The date an item was created"
 msgstr "Tanggal item dibuat"
 
 #. Default: "The delta has to be top, bottom or an integer."
-#: src/routes/content/content.ts:1217
+#: src/routes/content/content.ts:1186
 msgctxt "Routes|Content"
 msgid "The delta has to be top, bottom or an integer."
 msgstr ""
@@ -2825,8 +2826,8 @@ msgid "The file extension to check for"
 msgstr ""
 
 #. Default: "The following link takes you to a page where you can reset your password: {url} (This link will expire in 2 hours)"
-#: src/routes/users/users.ts:129
-#: src/routes/users/users.ts:367
+#: src/routes/users/users.ts:209
+#: src/routes/users/users.ts:448
 msgctxt "Routes|Users"
 msgid "The following link takes you to a page where you can reset your password: {url} (This link will expire in 2 hours)"
 msgstr ""
@@ -2844,20 +2845,20 @@ msgid "The id is already in use in this folder."
 msgstr ""
 
 #. Default: "The id “{id}” is invalid - it is already in use."
-#: src/routes/content/content.ts:962
+#: src/routes/content/content.ts:931
 msgctxt "Routes|Content"
 msgid "The id “{id}” is invalid - it is already in use."
 msgstr ""
 
 #. Default: "The id “{id}” is invalid."
-#: src/routes/content/content.ts:951
-#: src/routes/content/content.ts:1273
+#: src/routes/content/content.ts:920
+#: src/routes/content/content.ts:1242
 msgctxt "Routes|Content"
 msgid "The id “{id}” is invalid."
 msgstr ""
 
 #. Default: "The item “{id}” is not found."
-#: src/routes/content/content.ts:1205
+#: src/routes/content/content.ts:1174
 msgctxt "Routes|Content"
 msgid "The item “{id}” is not found."
 msgstr ""
@@ -2991,13 +2992,13 @@ msgid "The user viewing the querystring results"
 msgstr "Pengguna yang melihat hasil querystring"
 
 #. Default: "The uuid is already in use."
-#: src/routes/content/content.ts:997
+#: src/routes/content/content.ts:966
 msgctxt "Routes|Content"
 msgid "The uuid is already in use."
 msgstr ""
 
 #. Default: "The uuid is invalid."
-#: src/routes/content/content.ts:992
+#: src/routes/content/content.ts:961
 msgctxt "Routes|Content"
 msgid "The uuid is invalid."
 msgstr ""
@@ -3230,7 +3231,7 @@ msgid "User created"
 msgstr ""
 
 #. Default: "User doesn’t exist or invalid credentials."
-#: src/routes/users/users.ts:84
+#: src/routes/users/users.ts:164
 msgctxt "Routes|Users"
 msgid "User doesn’t exist or invalid credentials."
 msgstr "Pengguna tidak ada atau kredensial tidak valid."
@@ -3303,8 +3304,8 @@ msgid "Version item with comment {comment}"
 msgstr ""
 
 #. Default: "Version not found."
-#: src/routes/content/content.ts:480
-#: src/routes/content/content.ts:488
+#: src/routes/content/content.ts:449
+#: src/routes/content/content.ts:457
 #: src/routes/history/history.ts:104
 msgctxt "Routes|Content"
 msgid "Version not found."
@@ -3461,7 +3462,7 @@ msgid "Wrong login and/or password."
 msgstr "Login dan/atau kata sandi salah."
 
 #. Default: "Wrong password."
-#: src/routes/users/users.ts:102
+#: src/routes/users/users.ts:182
 msgctxt "Routes|Users"
 msgid "Wrong password."
 msgstr ""
@@ -3476,7 +3477,7 @@ msgid "Yes"
 msgstr "Ya"
 
 #. Default: "You are not allowed to set roles or groups."
-#: src/routes/users/users.ts:269
+#: src/routes/users/users.ts:349
 msgctxt "Routes|Users"
 msgid "You are not allowed to set roles or groups."
 msgstr ""
@@ -3497,7 +3498,7 @@ msgstr ""
 #: src/helpers/handler/handler.ts:120
 #: src/routes/aliases/aliases.ts:43
 #: src/routes/comments/comments.ts:54
-#: src/routes/content/content.ts:301
+#: src/routes/content/content.ts:270
 #: src/routes/history/history.ts:59
 #: src/routes/jobs/jobs.ts:39
 #: src/routes/jobs/jobs.ts:79
@@ -3509,13 +3510,13 @@ msgstr ""
 #: src/routes/recyclebin/recyclebin.ts:212
 #: src/routes/translations/translations.ts:39
 #: src/routes/types/types.ts:43
-#: src/routes/users/users.ts:404
+#: src/routes/users/users.ts:485
 msgctxt "Helpers|Handler"
 msgid "You are not authorized to access this resource."
 msgstr ""
 
 #. Default: "You are not authorized to set the uuid."
-#: src/routes/content/content.ts:983
+#: src/routes/content/content.ts:952
 msgctxt "Routes|Content"
 msgid "You are not authorized to set the uuid."
 msgstr ""
@@ -3527,7 +3528,7 @@ msgid "You can not filter by title and token at the same time."
 msgstr ""
 
 #. Default: "You can only change your own password."
-#: src/routes/users/users.ts:91
+#: src/routes/users/users.ts:171
 msgctxt "Routes|Users"
 msgid "You can only change your own password."
 msgstr ""
@@ -3539,7 +3540,7 @@ msgid "You can’t delete system groups."
 msgstr "Anda tidak dapat menghapus grup sistem."
 
 #. Default: "You can’t delete system users."
-#: src/routes/users/users.ts:486
+#: src/routes/users/users.ts:568
 msgctxt "Routes|Users"
 msgid "You can’t delete system users."
 msgstr "Anda tidak dapat menghapus pengguna sistem."
@@ -3569,20 +3570,20 @@ msgid "You don’t have permission to unlock this document."
 msgstr "Anda tidak memiliki izin untuk membuka kunci dokumen ini."
 
 #. Default: "You don’t have permissions to add a user."
-#: src/routes/users/users.ts:258
+#: src/routes/users/users.ts:338
 msgctxt "Routes|Users"
 msgid "You don’t have permissions to add a user."
 msgstr "Anda tidak memiliki izin untuk menambahkan pengguna."
 
 #. Default: "You don’t have permissions to view this user."
-#: src/routes/users/users.ts:156
+#: src/routes/users/users.ts:236
 msgctxt "Routes|Users"
 msgid "You don’t have permissions to view this user."
 msgstr ""
 
 #. Default: "You must enter a valid email address."
-#: src/routes/users/users.ts:276
-#: src/routes/users/users.ts:438
+#: src/routes/users/users.ts:356
+#: src/routes/users/users.ts:519
 msgctxt "Routes|Users"
 msgid "You must enter a valid email address."
 msgstr ""
