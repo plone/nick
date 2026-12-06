@@ -76,6 +76,11 @@ Content-Type: application/json
       "id": "rename",
       "title": "Rename",
       "url": null
+    },
+    {
+      "id": "redirection",
+      "title": "URL management",
+      "url": null
     }
   ],
   "user": [

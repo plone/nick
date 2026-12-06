@@ -49,6 +49,10 @@ Content-Type: application/json
       "token": "rename"
     },
     {
+      "title": "URL management",
+      "token": "redirection"
+    },
+    {
       "title": "Sitemap",
       "token": "sitemap"
     },
@@ -81,5 +85,5 @@ Content-Type: application/json
       "token": "register"
     }
   ],
-  "items_total": 19
+  "items_total": 20
 }
