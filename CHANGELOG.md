@@ -11,6 +11,7 @@
 ### Internal
 
 - Update all dependencies to their latest versions, except TypeScript, which stays at 6.0.3 because typescript-eslint doesn't support TypeScript 7 yet @robgietema
+- Upgrade the outdated dependencies and their transitive dependencies again (AWS SDK, formatjs, objection, nodemailer, vitest, eslint and others), and update the Objection.js version in the system endpoint example; glob 15 is included, TypeScript stays at 6.0.3 @robgietema
 
 ## 3.1.0 (2026-11-18)
 
