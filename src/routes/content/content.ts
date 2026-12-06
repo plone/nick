@@ -230,6 +230,34 @@ async function findImageOfDocument(
   return undefined;
 }
 
+/**
+ * Get a stored file, image or one of its scales from a field of the current
+ * document.
+ * @param {Request} req The request object.
+ * @param {string} name Name of the field.
+ * @param {string} scale Name of the scale, if any.
+ * @returns {Object} The field data and the uuid of the file.
+ * @throws {RequestException} 404 when the field or the scale has no file.
+ */
+function getFileField(
+  req: Request,
+  name: string,
+  scale?: string,
+): { field: any; uuid: string } {
+  const json = req.document.json || {};
+  const field = Object.hasOwn(json, name) ? json[name] : undefined;
+  const file =
+    scale === undefined
+      ? field
+      : field?.scales && Object.hasOwn(field.scales, scale)
+        ? field.scales[scale]
+        : undefined;
+  if (typeof file?.uuid !== 'string') {
+    throw new RequestException(404, { error: req.i18n('Not found.') });
+  }
+  return { field, uuid: file.uuid };
+}
+
 export default [
   {
     op: 'post',
@@ -480,8 +508,7 @@ export default [
     view: '/@@videos/:field',
     permission: 'View',
     handler: async (req: Request, trx: Knex.Transaction) => {
-      const field = req.document.json[req.params.field];
-      const uuid = field.uuid;
+      const { field, uuid } = getFileField(req, req.params.field);
 
       // Check if current etag
       if (checkETag(req, uuid)) {
@@ -515,8 +542,7 @@ export default [
     view: '/@@download/:field',
     permission: 'View',
     handler: async (req: Request, trx: Knex.Transaction) => {
-      const field = req.document.json[req.params.field];
-      const uuid = field.uuid;
+      const { field, uuid } = getFileField(req, req.params.field);
 
       // Check if current etag
       if (checkETag(req, uuid)) {
@@ -591,8 +617,7 @@ export default [
     view: '/@@images/:field',
     permission: 'View',
     handler: async (req: Request, trx: Knex.Transaction) => {
-      const field = req.document.json[req.params.field];
-      const uuid = field.uuid;
+      const { field, uuid } = getFileField(req, req.params.field);
 
       // Check if current etag
       if (checkETag(req, uuid)) {
@@ -623,8 +648,11 @@ export default [
     view: '/@@images/:field/:scale',
     permission: 'View',
     handler: async (req: Request, trx: Knex.Transaction) => {
-      const field = req.document.json[req.params.field];
-      const uuid = field.scales[req.params.scale].uuid;
+      const { field, uuid } = getFileField(
+        req,
+        req.params.field,
+        req.params.scale,
+      );
 
       // Check if current etag
       if (checkETag(req, uuid)) {

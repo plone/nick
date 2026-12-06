@@ -12,5 +12,9 @@ Content-Type: application/json
     "Administrator"
   ],
   "username": "admin",
-  "groups": []
+  "groups": {
+    "@id": "http://localhost:8080/@users/admin",
+    "items": [],
+    "items_total": 0
+  }
 }
