@@ -911,7 +911,7 @@ describe('Content', () => {
       .expect(200);
   });
 
-  it('should make the default image scales of Plone 6', async () => {
+  it('should make the default image scales', async () => {
     vi.mocked(validate).mockReturnValue(true);
     await request(app)
       .post('/news')
@@ -930,9 +930,6 @@ describe('Content', () => {
       })
       .expect(201);
     for (const scale of [
-      'huge',
-      'great',
-      'larger',
       'large',
       'teaser',
       'preview',

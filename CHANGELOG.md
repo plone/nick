@@ -4,7 +4,7 @@
 
 ### Feature
 
-- Ship the default image scales of Plone 6, so a Nick site serves the scales Plone frontends ask for, like the `teaser` scale of the image widget of Plone Aurora: `huge` (1600), `great` (1200), `larger` (1000), `large` (800), `teaser` (600), `preview` (400), `mini` (200), `thumb` (128), `tile` (64), `icon` (32) and `listing` (16). Like Plone, the scales from `mini` up only limit the width. The scales are made when an image is uploaded, so images uploaded before have only the scales they had; sites which set `imageScales` in their configuration keep their scales @sneridagh
+- Add the `teaser` image scale (600) of Plone 6 to the default image scales, so Plone frontends that ask for it, like the image widget of Plone Aurora, get an image. The scales are made when an image is uploaded, so images uploaded before don't have it; sites which set `imageScales` in their configuration keep their scales @sneridagh
 
 ## 3.1.1 (2026-12-06)
 
