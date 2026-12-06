@@ -56,6 +56,23 @@ export function uniqueId(id: string, ids: string[], counter = 0): string {
 }
 
 /**
+ * Get the token of a vocabulary term, like plone.restapi accepts a term
+ * (`{ token, title }`) or its token for a field with a vocabulary. Other
+ * values are returned as they are.
+ * @method termToken
+ * @param {any} value Term or token.
+ * @returns {any} The token of a term, else the value.
+ */
+export function termToken(value: any): any {
+  return typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    typeof value.token === 'string'
+    ? value.token
+    : value;
+}
+
+/**
  * Remove undefined
  * @method removeUndefined
  * @param {Object} object Object to remove undefined values from.

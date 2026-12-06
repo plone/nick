@@ -24,6 +24,7 @@ import {
   stripNewlines,
   bytesToNumber,
   parseRange,
+  termToken,
 } from './utils';
 
 describe('utils', () => {
@@ -240,6 +241,22 @@ describe('utils', () => {
       expect(pasteId('src', ['src'])).toBe('copy_of_src');
       expect(pasteId('src', ['src', 'copy_of_src'])).toBe('copy2_of_src');
       expect(pasteId('copy_of_src', ['copy_of_src'])).toBe('copy2_of_src');
+    });
+  });
+
+  describe('termToken', () => {
+    it('returns the token of a term', () => {
+      expect(termToken({ token: 'en', title: 'English' })).toBe('en');
+      expect(termToken({ token: 'en' })).toBe('en');
+    });
+
+    it('returns other values as they are', () => {
+      expect(termToken('en')).toBe('en');
+      expect(termToken(null)).toBeNull();
+      expect(termToken(undefined)).toBeUndefined();
+      expect(termToken(['en'])).toStrictEqual(['en']);
+      expect(termToken({ UID: 'abc' })).toStrictEqual({ UID: 'abc' });
+      expect(termToken({ token: 1 })).toStrictEqual({ token: 1 });
     });
   });
 });
