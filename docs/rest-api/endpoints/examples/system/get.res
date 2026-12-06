@@ -6,7 +6,7 @@ Content-Type: application/json
    "items": [
     {
       "label": "Nick",
-      "value": "3.1.0"
+      "value": "3.1.1"
     },
     {
       "label": "Node.js",
