@@ -2,6 +2,10 @@
 
 ## 3.1.2 (unreleased)
 
+### Bugfix
+
+- Return a 404 instead of a 500 for an unknown field or scale in `@@images/<field>/<scale>`, `@@images/<field>`, `@@download/<field>` and `@@videos/<field>`, like Plone @sneridagh
+
 ## 3.1.1 (2026-12-06)
 
 ### Bugfix
