@@ -26,7 +26,7 @@ export const seedAction = async (
       ['object', 'site_actions', 'object_buttons', 'user'],
       async (category: string) => {
         await mapAsync(
-          profile[category],
+          profile[category] || [],
           async (action: any, index: number) => {
             await Action.create(
               {

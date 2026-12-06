@@ -68,7 +68,7 @@ msgid "Absolute path"
 msgstr "Absolut sti"
 
 #. Default: "Accessibility"
-#: src/profiles/core/actions.json:71
+#: src/profiles/core/actions.json:76
 msgctxt "Profiles|Core|Actions"
 msgid "Accessibility"
 msgstr "Tilgængelighed"
@@ -517,7 +517,7 @@ msgid "Constraint not satisfied"
 msgstr ""
 
 #. Default: "Contact"
-#: src/profiles/core/actions.json:76
+#: src/profiles/core/actions.json:81
 msgctxt "Profiles|Core|Actions"
 msgid "Contact"
 msgstr "Kontakt"
@@ -1464,7 +1464,7 @@ msgid "Log a particular event"
 msgstr ""
 
 #. Default: "Log in"
-#: src/profiles/core/actions.json:93
+#: src/profiles/core/actions.json:98
 msgctxt "Profiles|Core|Actions"
 msgid "Log in"
 msgstr "Log ind"
@@ -1476,7 +1476,7 @@ msgid "Log message {message}"
 msgstr ""
 
 #. Default: "Log out"
-#: src/profiles/core/actions.json:98
+#: src/profiles/core/actions.json:103
 msgctxt "Profiles|Core|Actions"
 msgid "Log out"
 msgstr "Log ud"
@@ -2057,7 +2057,7 @@ msgid "Portrait"
 msgstr ""
 
 #. Default: "Preferences"
-#: src/profiles/core/actions.json:83
+#: src/profiles/core/actions.json:88
 msgctxt "Profiles|Core|Actions"
 msgid "Preferences"
 msgstr "Indstillinger"
@@ -2181,7 +2181,7 @@ msgid "Recurrence"
 msgstr ""
 
 #. Default: "Register"
-#: src/profiles/core/actions.json:103
+#: src/profiles/core/actions.json:108
 #: src/profiles/core/permissions.json:50
 msgctxt "Profiles|Core|Actions"
 msgid "Register"
@@ -2525,7 +2525,7 @@ msgid "Site Logo"
 msgstr "Webstedslogo"
 
 #. Default: "Site Setup"
-#: src/profiles/core/actions.json:88
+#: src/profiles/core/actions.json:93
 msgctxt "Profiles|Core|Actions"
 msgid "Site Setup"
 msgstr "Webstedsopsætning"
@@ -2543,7 +2543,7 @@ msgid "Site title"
 msgstr "Webstedstitel"
 
 #. Default: "Sitemap"
-#: src/profiles/core/actions.json:66
+#: src/profiles/core/actions.json:71
 msgctxt "Profiles|Core|Actions"
 msgid "Sitemap"
 msgstr "Sitemap"
@@ -3176,6 +3176,13 @@ msgstr "Typenavn"
 msgctxt "Helpers|Handler"
 msgid "Type of the current document is not found."
 msgstr "Typen af det aktuelle dokument blev ikke fundet."
+
+#. Default: "URL management"
+#: src/profiles/core/actions.json:64
+#: src/profiles/core/upgrades/1021/actions.json:5
+msgctxt "Profiles|Core|Actions"
+msgid "URL management"
+msgstr ""
 
 #. Default: "Unknown roles: {roles}"
 #: src/routes/groups/groups.ts:144
