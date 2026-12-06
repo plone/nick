@@ -2,6 +2,10 @@
 
 ## 3.1.2 (unreleased)
 
+### Bugfix
+
+- Make the site title required in the site control panel, like Plone: saving a control panel with an empty required field returns a 400. Run `pnpm seed:upgrade` (upgrade 1020) @sneridagh
+
 ## 3.1.1 (2026-12-06)
 
 ### Bugfix
