@@ -18,7 +18,7 @@ Content-Type: application/json
     },
     {
       "label": "Objection.js",
-      "value": "4.4.3"
+      "value": "4.4.6"
     },
     {
       "label": "Knex",
