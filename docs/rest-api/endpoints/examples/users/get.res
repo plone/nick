@@ -8,6 +8,7 @@ Content-Type: application/json
   "location": "World",
   "fullname": "Admin",
   "email": "admin@example.com",
+  "portrait": null,
   "roles": [
     "Administrator"
   ],

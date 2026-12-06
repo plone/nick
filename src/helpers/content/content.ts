@@ -626,3 +626,35 @@ export async function getComponents(
   // Return components
   return components;
 }
+
+// Content types which are safe to show inline in the browser, other types
+// (like html or svg) could run scripts on the origin of the api
+const inlineContentTypes = [
+  'application/pdf',
+  'audio/mpeg',
+  'audio/ogg',
+  'audio/wav',
+  'audio/webm',
+  'image/avif',
+  'image/bmp',
+  'image/gif',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'text/plain',
+  'video/mp4',
+  'video/ogg',
+  'video/quicktime',
+  'video/webm',
+];
+
+/**
+ * Check if a content type is safe to show inline.
+ * @param {string} contentType The content type.
+ * @returns {boolean} True if safe to show inline.
+ */
+export function isInlineContentType(contentType: string): boolean {
+  return inlineContentTypes.includes(
+    (contentType || '').split(';')[0].trim().toLowerCase(),
+  );
+}

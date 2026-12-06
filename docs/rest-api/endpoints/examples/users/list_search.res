@@ -10,6 +10,7 @@ Content-Type: application/json
       "username": "headlessnick",
       "fullname": "Nearly Headless Nick",
       "email": "nearly.headless.nick@example.com",
+      "portrait": null,
       "roles": [
         "Contributor"
       ],

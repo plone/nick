@@ -5,7 +5,7 @@
 
 // Type imports
 import type { Knex } from 'knex';
-import type { Request } from '../../types';
+import type { Request, Schema, View } from '../../types';
 
 // External imports
 // @ts-expect-error bcrypt-promise does not have types
@@ -15,6 +15,7 @@ import { omit } from 'es-toolkit/object';
 
 // Internal imports
 import { createResetToken, verifyResetToken } from '../../helpers/auth/auth';
+import { checkETag } from '../../helpers/cache/cache';
 import config from '../../helpers/config/config';
 import { getControlpanelSettings } from '../../helpers/controlpanels/controlpanels';
 import events from '../../events';
@@ -24,9 +25,12 @@ import {
   handleFiles,
   handleImages,
   handleRelationLists,
+  isInlineContentType,
 } from '../../helpers/content/content';
 import { apiLimiter } from '../../helpers/limiter/limiter';
+import { readFile } from '../../helpers/fs/fs';
 import { sendMail } from '../../helpers/mail/mail';
+import { getFactoryFields } from '../../helpers/schema/schema';
 import { getRootUrl } from '../../helpers/url/url';
 import models from '../../models';
 
@@ -43,7 +47,83 @@ const isValidEmail = (email: any): boolean =>
   (typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
 const defaultLimit = 25;
 
+/**
+ * Leave out the image fields which aren't uploads, like the url of the
+ * portrait which a client sends back as it read it, so they stay as they are.
+ * @method omitImageUrls
+ * @param {any} json Data of the user.
+ * @param {Schema} schema Schema of the user.
+ * @returns {any} Data without the image fields which are strings.
+ */
+function omitImageUrls(json: any, schema: Schema): any {
+  return omit(
+    json,
+    getFactoryFields(schema, 'Image').filter(
+      (field: string) => typeof json[field] === 'string',
+    ),
+  );
+}
+
+/**
+ * Get the portrait of a user.
+ * @method getPortrait
+ * @param {Request} req Request object.
+ * @param {string} id Id of the user.
+ * @param {Knex.Transaction} trx Transaction object.
+ * @returns {Promise<View>} The image of the portrait.
+ */
+async function getPortrait(
+  req: Request,
+  id: string,
+  trx: Knex.Transaction,
+): Promise<View> {
+  const User = models.get('User');
+  const user =
+    id && id !== 'anonymous' ? await User.fetchById(id, {}, trx) : undefined;
+  const portrait = user?.json?.portrait;
+  if (typeof portrait?.uuid !== 'string') {
+    throw new RequestException(404, { error: req.i18n('Not found.') });
+  }
+
+  // Check if current etag
+  if (checkETag(req, portrait.uuid)) {
+    return {
+      status: 304,
+    };
+  }
+
+  const type = isInlineContentType(portrait['content-type'])
+    ? 'inline'
+    : 'attachment';
+  return {
+    status: 200,
+    headers: {
+      'content-type': portrait['content-type'],
+      'content-disposition': `${type}; filename*=UTF-8''${encodeURIComponent(
+        portrait.filename || '',
+      )}`,
+    },
+    etag: portrait.uuid,
+    xkeys: [user.id],
+    binary: await readFile(portrait.uuid, trx),
+  };
+}
+
 export default [
+  {
+    op: 'get',
+    view: '/@portrait',
+    permission: 'View',
+    handler: async (req: Request, trx: Knex.Transaction) =>
+      getPortrait(req, req.user.id, trx),
+  },
+  {
+    op: 'get',
+    view: '/@portrait/:id',
+    permission: 'View',
+    handler: async (req: Request, trx: Knex.Transaction) =>
+      getPortrait(req, req.params.id, trx),
+  },
   {
     op: 'post',
     view: '/@users/:email/reset-password',
@@ -312,6 +392,7 @@ export default [
 
       // Handle files, images and relation lists
       const schema = config.settings.userschema(req);
+      json = omitImageUrls(json, schema);
       json = await handleBlocks(json);
       json = await handleFiles(json, schema, trx);
       json = await handleImages(json, schema, trx);
@@ -441,6 +522,7 @@ export default [
 
       // Handle images
       const schema = config.settings.userschema(req);
+      json = omitImageUrls(json, schema);
       json = await handleBlocks(json);
       json = await handleFiles(json, schema, trx);
       json = await handleImages(json, schema, trx);

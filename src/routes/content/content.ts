@@ -27,6 +27,7 @@ import {
   handleFiles,
   handleImages,
   handleRelationLists,
+  isInlineContentType,
   parentSummary,
 } from '../../helpers/content/content';
 import { RequestException } from '../../helpers/error/error';
@@ -58,38 +59,6 @@ import models from '../../models';
 dayjs.extend(utc);
 
 const omitProperties = ['@type', 'id', 'changeNote', 'language'];
-
-// Content types which are safe to show inline in the browser, other types
-// (like html or svg) could run scripts on the origin of the api
-const inlineContentTypes = [
-  'application/pdf',
-  'audio/mpeg',
-  'audio/ogg',
-  'audio/wav',
-  'audio/webm',
-  'image/avif',
-  'image/bmp',
-  'image/gif',
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'text/plain',
-  'video/mp4',
-  'video/ogg',
-  'video/quicktime',
-  'video/webm',
-];
-
-/**
- * Check if a content type is safe to show inline.
- * @param {string} contentType The content type.
- * @returns {boolean} True if safe to show inline.
- */
-function isInlineContentType(contentType: string): boolean {
-  return inlineContentTypes.includes(
-    (contentType || '').split(';')[0].trim().toLowerCase(),
-  );
-}
 
 /**
  * Get the content-disposition header value. Uploaded files are only shown
