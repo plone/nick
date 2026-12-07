@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 // Internal imports
 import app from '../../app';
 import { adminToken } from '../../helpers/tests/tests';
+import typeSettings from '../../type_settings';
 
 const admin = (req: request.Test) =>
   req
@@ -17,6 +18,10 @@ const admin = (req: request.Test) =>
     .set('Authorization', `Bearer ${adminToken}`);
 
 const type = (id: string) => global.txn!('type').where({ id }).first();
+
+const displayedTypes = async () =>
+  (await global.txn!('controlpanel').where({ id: 'navigation' }).first()).data
+    .displayed_types;
 
 describe('Content types', () => {
   it('should list the content types', async () => {
@@ -50,7 +55,9 @@ describe('Content types', () => {
       'general',
       'contents',
       'behaviors',
+      'visibility',
     ]);
+    expect(res.body.data.in_navigation).toBe(true);
     expect(res.body.data.behaviors).toContainEqual({
       token: 'folderish',
       title: 'Folderish',
@@ -221,9 +228,91 @@ describe('Content types', () => {
       workflow: event.workflow,
       global_allow: event.global_allow,
     });
+    expect(res.body.data.in_navigation).toBe(true);
+    expect(await displayedTypes()).toContain('ConferenceEvent');
     await admin(request(app).post('/@content-types'))
       .send({ title: 'Copy', copy_from: 'Unknown' })
       .expect(400);
+  });
+
+  it('should show a content type in the navigation', async () => {
+    await admin(request(app).patch('/@content-types/Page'))
+      .send({ in_navigation: false })
+      .expect(204);
+    expect(await displayedTypes()).toStrictEqual(['Folder', 'Event']);
+    let res = await admin(request(app).get('/@content-types/Page')).expect(200);
+    expect(res.body.data.in_navigation).toBe(false);
+
+    await admin(request(app).patch('/@content-types/Image'))
+      .send({ in_navigation: true })
+      .expect(204);
+    expect(await displayedTypes()).toStrictEqual(['Folder', 'Event', 'Image']);
+
+    // Checked with the other settings, nothing is stored
+    res = await admin(request(app).patch('/@content-types/Image'))
+      .send({ in_navigation: 'no', title: '' })
+      .expect(400);
+    expect(
+      JSON.parse(res.body.message).map((error: any) => error.field),
+    ).toStrictEqual(['title', 'in_navigation']);
+    expect(await displayedTypes()).toStrictEqual(['Folder', 'Event', 'Image']);
+
+    // A new type isn't shown, a deleted type is removed
+    res = await admin(request(app).post('/@content-types'))
+      .send({ id: 'Hidden', title: 'Hidden' })
+      .expect(201);
+    expect(res.body.data.in_navigation).toBe(false);
+    await admin(request(app).patch('/@content-types/Hidden'))
+      .send({ in_navigation: true })
+      .expect(204);
+    await admin(request(app).delete('/@content-types/Hidden')).expect(204);
+    expect(await displayedTypes()).toStrictEqual(['Folder', 'Event', 'Image']);
+  });
+
+  it('should add the fieldsets of the profiles', async () => {
+    const stored: Record<string, any> = {};
+    typeSettings.register({
+      id: 'acme',
+      order: 5,
+      title: () => 'Acme',
+      properties: () => ({
+        acme_color: { title: 'Color', factory: 'Text line', type: 'string' },
+      }),
+      required: ['acme_color'],
+      read: async (type) => ({ acme_color: stored[type.id] || 'blue' }),
+      validate: (values) =>
+        values.acme_color === ''
+          ? [{ field: 'acme_color', message: 'Expected a color' }]
+          : [],
+      write: async (type, values) => {
+        stored[type.id] = values.acme_color;
+      },
+    });
+    try {
+      let res = await admin(request(app).get('/@content-types/Page')).expect(
+        200,
+      );
+      expect(res.body.schema.fieldsets.map((f: any) => f.id)).toStrictEqual([
+        'general',
+        'contents',
+        'behaviors',
+        'acme',
+        'visibility',
+      ]);
+      expect(res.body.schema.required).toContain('acme_color');
+      expect(res.body.data.acme_color).toBe('blue');
+
+      await admin(request(app).patch('/@content-types/Page'))
+        .send({ acme_color: '' })
+        .expect(400);
+      await admin(request(app).patch('/@content-types/Page'))
+        .send({ acme_color: 'red' })
+        .expect(204);
+      res = await admin(request(app).get('/@content-types/Page')).expect(200);
+      expect(res.body.data.acme_color).toBe('red');
+    } finally {
+      typeSettings.unregister('acme');
+    }
   });
 
   it('should change the workflow of a content type', async () => {

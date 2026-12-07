@@ -16,6 +16,8 @@ import { mapAsync, termToken } from '../../helpers/utils/utils';
 import { serializeListTerms } from '../../helpers/vocabulary/vocabulary';
 import { suggestState } from '../../helpers/workflows/workflows';
 import models from '../../models';
+import typeSettings from '../../type_settings';
+import type { TypeSettingsFieldset } from '../../type_settings';
 
 // Modes of the types which can be added inside items of a type
 const modes = ['all', 'selected', 'none'];
@@ -54,7 +56,7 @@ function getModeTitles(req: Request): Record<string, string> {
  */
 function getSettingsSchema(req: Request): Schema {
   const titles = getModeTitles(req);
-  return {
+  const schema: Schema = {
     fieldsets: [
       {
         id: 'general',
@@ -152,6 +154,62 @@ function getSettingsSchema(req: Request): Schema {
     },
     required: ['title', 'global_allow', 'allowed_content_types_mode'],
   };
+
+  // Fieldsets of the profiles
+  for (const fieldset of typeSettings.getAll()) {
+    const properties = fieldset.properties(req);
+    schema.fieldsets.push({
+      id: fieldset.id,
+      title: fieldset.title(req),
+      fields: Object.keys(properties),
+    });
+    schema.properties = { ...schema.properties, ...properties };
+    schema.required = [
+      ...(schema.required || []),
+      ...(fieldset.required || []),
+    ];
+  }
+  return schema;
+}
+
+/**
+ * Get the values of the fieldsets of the profiles for a type.
+ * @method readExtraSettings
+ * @param {Object} type The type.
+ * @param {Request} req Request object.
+ * @param {Knex.Transaction} trx Transaction object.
+ * @returns {Promise<Object>} The values.
+ */
+async function readExtraSettings(
+  type: any,
+  req: Request,
+  trx: Knex.Transaction,
+): Promise<Record<string, any>> {
+  let values: Record<string, any> = {};
+  for (const fieldset of typeSettings.getAll()) {
+    values = { ...values, ...(await fieldset.read(type, req, trx)) };
+  }
+  return values;
+}
+
+/**
+ * Store the values of the fieldsets of the profiles for a type.
+ * @method writeExtraSettings
+ * @param {Object} type The type.
+ * @param {Array} extra The fieldsets with their changed values.
+ * @param {Request} req Request object.
+ * @param {Knex.Transaction} trx Transaction object.
+ * @returns {Promise<void>}
+ */
+async function writeExtraSettings(
+  type: any,
+  extra: [TypeSettingsFieldset, Record<string, any>][],
+  req: Request,
+  trx: Knex.Transaction,
+): Promise<void> {
+  for (const [fieldset, values] of extra) {
+    await fieldset.write(type, values, req, trx);
+  }
 }
 
 /**
@@ -275,6 +333,7 @@ async function typeToJson(
         },
         allowed_content_types: type.allowed_content_types || [],
         behaviors: await getTypeBehaviors(type, req, trx),
+        ...(await readExtraSettings(type, req, trx)),
       },
       schema,
       req,
@@ -302,14 +361,18 @@ function raiseErrors(errors: ValidationError[]): void {
  * @param {Object} type The current type, empty for a new type.
  * @param {Request} req Request object.
  * @param {Knex.Transaction} trx Transaction object.
- * @returns {Promise<Object>} The values to store.
+ * @returns {Promise<Object>} The values to store on the type, and the changed
+ * values of the fieldsets of the profiles.
  */
 async function validateSettings(
   body: Record<string, any>,
   type: Record<string, any>,
   req: Request,
   trx: Knex.Transaction,
-): Promise<Record<string, any>> {
+): Promise<{
+  values: Record<string, any>;
+  extra: [TypeSettingsFieldset, Record<string, any>][];
+}> {
   const Type = models.get('Type');
   const errors: ValidationError[] = [];
   const values: Record<string, any> = {};
@@ -404,6 +467,23 @@ async function validateSettings(
       req.i18n('No types can be selected when no types are allowed'),
     );
   }
+
+  // Fieldsets of the profiles
+  const extra: [TypeSettingsFieldset, Record<string, any>][] = [];
+  for (const fieldset of typeSettings.getAll()) {
+    const changed = Object.fromEntries(
+      Object.keys(fieldset.properties(req))
+        .filter((field) => Object.hasOwn(body, field))
+        .map((field) => [field, body[field]]),
+    );
+    if (Object.keys(changed).length > 0) {
+      const fieldsetErrors = fieldset.validate
+        ? await fieldset.validate(changed, type, req, trx)
+        : [];
+      fieldsetErrors.forEach(({ field, message }) => error(field, message));
+      extra.push([fieldset, changed]);
+    }
+  }
   raiseErrors(errors);
 
   if (
@@ -413,7 +493,7 @@ async function validateSettings(
     values.filter_content_types = mode !== 'all';
     values.allowed_content_types = allowed;
   }
-  return values;
+  return { values, extra };
 }
 
 /**
@@ -673,7 +753,7 @@ export default [
       }
 
       // Settings sent with the new type
-      const values = await validateSettings(
+      const { values } = await validateSettings(
         body,
         source || { filter_content_types: true, allowed_content_types: [] },
         req,
@@ -721,6 +801,24 @@ export default [
       );
       await type.cacheSchema(trx);
 
+      // A copy also gets the settings of the profiles of the source
+      if (source) {
+        const settings = await readExtraSettings(source, req, trx);
+        await writeExtraSettings(
+          type,
+          typeSettings.getAll().map((fieldset) => [
+            fieldset,
+            Object.fromEntries(
+              Object.keys(fieldset.properties(req))
+                .filter((field) => Object.hasOwn(settings, field))
+                .map((field) => [field, settings[field]]),
+            ),
+          ]),
+          req,
+          trx,
+        );
+      }
+
       const json: any = await typeToJson(type, req, trx);
       return {
         status: 201,
@@ -747,12 +845,10 @@ export default [
           { message: req.i18n('Expected an object'), error: 'ValidationError' },
         ]);
       }
-      const { behaviors, ...values } = await validateSettings(
-        req.body,
-        type,
-        req,
-        trx,
-      );
+      const {
+        values: { behaviors, ...values },
+        extra,
+      } = await validateSettings(req.body, type, req, trx);
 
       // The behaviors replace those of the type, unknown behaviors are kept
       if (behaviors) {
@@ -773,6 +869,7 @@ export default [
           await updated.cacheSchema(trx);
         }
       }
+      await writeExtraSettings(type, extra, req, trx);
       return { status: 204 };
     },
   },
@@ -813,6 +910,9 @@ export default [
             [type.id],
           ),
         });
+      for (const fieldset of typeSettings.getAll()) {
+        await fieldset.remove?.(type, req, trx);
+      }
       await Type.deleteById(type.id, trx);
       return { status: 204 };
     },

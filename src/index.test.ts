@@ -79,6 +79,7 @@ describe('Public API', () => {
       'scheduledJobs',
       'seeds',
       'stripI18n',
+      'typeSettings',
       'uniqueId',
       'upgradeProfiles',
       'vocabularies',

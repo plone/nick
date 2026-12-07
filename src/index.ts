@@ -30,6 +30,7 @@ export { default as models } from './models';
 export { default as routes } from './routes';
 export { default as scheduledJobs } from './scheduled_jobs';
 export { default as seeds } from './seeds';
+export { default as typeSettings } from './type_settings';
 export { default as vocabularies } from './vocabularies';
 
 // Models
@@ -88,6 +89,7 @@ export type { Knex } from 'knex';
 export type { DataMigration, BatchHandler } from './helpers/batches/batches';
 export type { MigrationChain } from './helpers/migrate/migrate';
 export type { PackageInfo, ProfileInfo } from './helpers/profiles/profiles';
+export type { TypeSettingsError, TypeSettingsFieldset } from './type_settings';
 export type {
   Block,
   ContentRuleAction,
