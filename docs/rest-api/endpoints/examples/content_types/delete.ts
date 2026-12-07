@@ -7,5 +7,5 @@ const login = await cli.login({
 
 await cli.deleteContentType({
   token: login.data.token,
-  id: 'conference_event',
+  type: 'conference_event',
 });

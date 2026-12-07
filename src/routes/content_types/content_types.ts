@@ -175,7 +175,7 @@ async function countItems(
  */
 async function fetchType(req: Request, trx: Knex.Transaction): Promise<any> {
   const Type = models.get('Type');
-  const type = await Type.fetchById(req.params.id, {}, trx);
+  const type = await Type.fetchById(req.params.type, {}, trx);
   if (!type) {
     throw new RequestException(404, { error: req.i18n('Not found.') });
   }
@@ -360,7 +360,7 @@ export default [
   },
   {
     op: 'get',
-    view: '/@content-types/:id',
+    view: '/@content-types/:type',
     permission: 'Manage Site',
     client: 'getContentType',
     cache: 'manage',
@@ -488,7 +488,7 @@ export default [
   },
   {
     op: 'patch',
-    view: '/@content-types/:id',
+    view: '/@content-types/:type',
     permission: 'Manage Site',
     client: 'updateContentType',
     cache: 'alter',
@@ -513,7 +513,7 @@ export default [
   },
   {
     op: 'delete',
-    view: '/@content-types/:id',
+    view: '/@content-types/:type',
     permission: 'Manage Site',
     client: 'deleteContentType',
     cache: 'alter',

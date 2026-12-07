@@ -7,5 +7,5 @@ const login = await cli.login({
 
 const { data } = await cli.getContentType({
   token: login.data.token,
-  id: 'Event',
+  type: 'Event',
 });
