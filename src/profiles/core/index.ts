@@ -74,6 +74,8 @@ import { seedVocabulary } from '../../seeds/vocabulary/vocabulary';
 import { seedWorkflow } from '../../seeds/workflow/workflow';
 
 // Vocabularies
+import typeSettings from '../../type_settings';
+import { visibility } from '../../type_settings/visibility/visibility';
 import vocabularies from '../../vocabularies';
 import { actions } from '../../vocabularies/actions/actions';
 import { availableLanguages } from '../../vocabularies/available-languages/available-languages';
@@ -222,6 +224,9 @@ export function init(): void {
   if (config.settings.push?.enabled) {
     events.register(push);
   }
+
+  // Register the fieldsets of the settings of the content types
+  typeSettings.register(visibility);
 
   // Register vocabularies
   vocabularies.register('actions', actions);

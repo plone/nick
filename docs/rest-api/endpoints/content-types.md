@@ -58,13 +58,19 @@ Or use the client directly:
 
 The settings:
 
-| Fieldset   | Field                        | Value                                                                                   |
-| ---------- | ---------------------------- | --------------------------------------------------------------------------------------- |
-| `general`  | `title`                      | Title, not empty.                                                                       |
-| `general`  | `description`                | Description.                                                                            |
-| `contents` | `global_allow`               | Whether items of the type can be added inside items of the types which allow all types. |
-| `contents` | `allowed_content_types_mode` | Which types can be added inside items of the type: `all`, `selected` or `none`.         |
-| `contents` | `allowed_content_types`      | Ids of the selected types.                                                              |
+| Fieldset     | Field                        | Value                                                                                             |
+| ------------ | ---------------------------- | ------------------------------------------------------------------------------------------------- |
+| `general`    | `title`                      | Title, not empty.                                                                                 |
+| `general`    | `description`                | Description.                                                                                      |
+| `contents`   | `global_allow`               | Whether items of the type can be added inside items of the types which allow all types.           |
+| `contents`   | `allowed_content_types_mode` | Which types can be added inside items of the type: `all`, `selected` or `none`.                   |
+| `contents`   | `allowed_content_types`      | Ids of the selected types.                                                                        |
+| `behaviors`  | `behaviors`                  | The ordered list of the behaviors of the type, see [Change the Behaviors](#change-the-behaviors). |
+| `visibility` | `in_navigation`              | Whether items of the type are shown in the navigation.                                            |
+
+`in_navigation` is kept in `displayed_types` of the [navigation control panel](controlpanels.md), so changing either changes both. A new type isn't shown in the navigation, a copy is shown when its source is, and a deleted type is removed from it.
+
+Add-ons can add their own fieldsets after these, see [Type settings](/developer-guide/types#type-settings).
 
 `all` allows every type, and keeps the selection for when the mode changes to `selected` later. `selected` allows only the selected types, so it needs at least one. `none` allows no types, so the selection must be empty.
 

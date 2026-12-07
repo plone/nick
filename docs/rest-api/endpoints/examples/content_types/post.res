@@ -25,6 +25,20 @@ Location: http://localhost:8080/@content-types/conference_event
           "allowed_content_types_mode",
           "allowed_content_types"
         ]
+      },
+      {
+        "id": "behaviors",
+        "title": "Behaviors",
+        "fields": [
+          "behaviors"
+        ]
+      },
+      {
+        "id": "visibility",
+        "title": "Visibility",
+        "fields": [
+          "in_navigation"
+        ]
       }
     ],
     "properties": {
@@ -96,6 +110,30 @@ Location: http://localhost:8080/@content-types/conference_event
         "title": "Selected types",
         "type": "array",
         "uniqueItems": true
+      },
+      "behaviors": {
+        "additionalItems": true,
+        "default": [],
+        "description": "The complete list of the type's behaviors. Their order sets where their fields appear in the edit form.",
+        "factory": "Multiple Choice",
+        "items": {
+          "description": "",
+          "factory": "Choice",
+          "title": "",
+          "type": "string",
+          "vocabulary": {
+            "@id": "http://localhost:8080/@vocabularies/behaviors"
+          }
+        },
+        "title": "Behaviors",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "in_navigation": {
+        "description": "Show items of this type in the navigation",
+        "factory": "Yes/No",
+        "title": "Display in navigation",
+        "type": "boolean"
       }
     },
     "required": [
@@ -112,7 +150,18 @@ Location: http://localhost:8080/@content-types/conference_event
       "token": "none",
       "title": "No types"
     },
-    "allowed_content_types": []
+    "allowed_content_types": [],
+    "behaviors": [
+      {
+        "token": "dublin_core",
+        "title": "Dublin Core metadata"
+      },
+      {
+        "token": "id_from_title",
+        "title": "Name from title"
+      }
+    ],
+    "in_navigation": false
   },
   "workflow": {
     "chain": [

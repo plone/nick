@@ -98,3 +98,52 @@ To add custom fields, include `fieldsets`, `properties`, and `required` in the s
 ```
 
 The file is picked up automatically during seeding — no manual registration is required.
+
+## Type settings
+
+Site administrators change the settings of the types with the [`@content-types`](/rest-api/endpoints/content-types) endpoint. The settings stored on the type (title, description, the allowed types and the behaviors) are core fieldsets. A profile can add fieldsets of its own for settings which are kept elsewhere, like the data of a control panel, by registering them in `typeSettings`. Core registers its `visibility` fieldset, with `in_navigation`, the same way.
+
+A fieldset has an `id`, an `order` (fieldsets are listed by order after the core fieldsets, `100` if not set), a translated `title`, its translated `properties` and the `required` ones, and these functions:
+
+| Function   | Description                                                                                                                       |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `read`     | Get the values of a type.                                                                                                         |
+| `validate` | Check the changed values, optional. Return a list of `{ field, message }`; they are reported with the errors of the other fields. |
+| `write`    | Store the changed values, after all of them were checked. Only the fields which were sent are passed.                             |
+| `remove`   | Clean up when a type is deleted, optional.                                                                                        |
+
+```ts
+import { getControlpanelSettings, typeSettings } from '@plone/nick';
+import type { TypeSettingsFieldset } from '@plone/nick';
+
+const rating: TypeSettingsFieldset = {
+  id: 'acme_rating',
+  title: (req) => req.i18n('Rating'),
+  properties: (req) => ({
+    acme_rated: {
+      title: req.i18n('Rated'),
+      description: req.i18n('Visitors can rate items of this type'),
+      factory: 'Yes/No',
+      type: 'boolean',
+    },
+  }),
+  read: async (type, req, trx) => ({
+    acme_rated: (
+      (await getControlpanelSettings('acme-rating', trx)).types || []
+    ).includes(type.id),
+  }),
+  validate: (values, type, req) =>
+    typeof values.acme_rated === 'boolean'
+      ? []
+      : [{ field: 'acme_rated', message: req.i18n('Expected a boolean') }],
+  write: async (type, values, req, trx) => {
+    // Add or remove type.id in the control panel
+  },
+};
+
+export function init(): void {
+  typeSettings.register(rating);
+}
+```
+
+When a type is copied with `copy_from`, the values of its fieldsets are read from the source and written to the copy.
