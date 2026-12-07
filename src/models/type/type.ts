@@ -53,54 +53,75 @@ export class Type extends Model {
   }
 
   /**
+   * Build the schema of the type: the schemas of its behaviors, in their
+   * order, merged with its own fields.
+   * @method buildSchema
+   * @param {Knex.Transaction} trx Transaction object.
+   * @param {string[]} behaviorNames Behaviors to use instead of those of the
+   * type, to preview the schema with other behaviors.
+   * @returns {Promise<Schema>} The schema.
+   */
+  async buildSchema(
+    trx?: Knex.Transaction,
+    behaviorNames?: string[],
+  ): Promise<Schema> {
+    const self: InstanceType<typeof Type> = this;
+    const Behavior = models.get('Behavior');
+    const own = behaviorNames
+      ? { ...self.schema, behaviors: behaviorNames }
+      : self.schema;
+    if (!own?.behaviors || own.behaviors.length === 0) {
+      return {
+        ...own,
+        fieldsets: own?.fieldsets || [],
+        properties: own?.properties || {},
+        required: own?.required || [],
+      };
+    }
+    const behaviors = await Behavior.fetchAll(
+      {
+        id: ['=', own.behaviors],
+      },
+      {
+        order: {
+          column: 'id',
+          values: own.behaviors,
+        },
+      },
+      trx,
+    );
+    return mergeSchemas(
+      {
+        name: 'default',
+        data: {
+          fieldsets: [
+            {
+              fields: [],
+              id: 'default',
+              title: 'Default',
+              behavior: 'default',
+            },
+          ],
+        },
+      },
+      {
+        name: 'behaviors',
+        data: await behaviors.fetchSchema(trx),
+      },
+      {
+        name: 'generated',
+        data: own,
+      },
+    );
+  }
+
+  /**
    * Cache schema.
    * @method cacheSchema
    * @param {Knex.Transaction} trx Transaction object.
    */
   async cacheSchema(trx?: Knex.Transaction): Promise<void> {
-    const self: InstanceType<typeof Type> = this;
-    const Behavior = models.get('Behavior');
-    let schema: any;
-    if (self.schema?.behaviors && self.schema.behaviors.length > 0) {
-      const behaviors = await Behavior.fetchAll(
-        {
-          id: ['=', self.schema.behaviors],
-        },
-        {
-          order: {
-            column: 'id',
-            values: self.schema.behaviors,
-          },
-        },
-        trx,
-      );
-      schema = mergeSchemas(
-        {
-          name: 'default',
-          data: {
-            fieldsets: [
-              {
-                fields: [],
-                id: 'default',
-                title: 'Default',
-                behavior: 'default',
-              },
-            ],
-          },
-        },
-        {
-          name: 'behaviors',
-          data: await behaviors.fetchSchema(trx),
-        },
-        {
-          name: 'generated',
-          data: self.schema,
-        },
-      );
-    } else {
-      schema = self.schema;
-    }
-    await this.update({ _schema: schema }, trx);
+    await this.update({ _schema: await this.buildSchema(trx) }, trx);
   }
 
   /**

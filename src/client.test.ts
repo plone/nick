@@ -28,6 +28,10 @@ describe('Client', () => {
     });
     expect(data.title).toBe('Page');
 
+    // Routes which read the query string work without one
+    const addons = await cli.getAddons({ token: adminToken });
+    expect(addons.data['@id']).toBe('http://localhost:8080/@addons');
+
     // Content with a lock token
     const content = await cli.getContent({
       token: adminToken,

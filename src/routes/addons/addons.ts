@@ -132,7 +132,7 @@ async function getAddonsList(
   }
 
   // Only the add-ons with a pending upgrade
-  if (typeof req.query.upgradeable !== 'undefined') {
+  if (typeof req.query?.upgradeable !== 'undefined') {
     items = items.filter((item) => item.upgrade_info.available);
   }
   return {

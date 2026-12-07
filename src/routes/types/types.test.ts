@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 // Internal imports
 import app from '../../app';
-import { createUser, testRequest } from '../../helpers/tests/tests';
+import { adminToken, createUser, testRequest } from '../../helpers/tests/tests';
 import models from '../../models';
 
 const token =
@@ -33,6 +33,30 @@ function call(
 }
 
 describe('Types', () => {
+  it('should preview the schema of a type with other behaviors', async () => {
+    const get = (url: string) =>
+      request(app)
+        .get(url)
+        .set('Accept', 'application/json')
+        .set('Authorization', `Bearer ${adminToken}`);
+    let res = await get('/@types/Folder?behaviors=dates,blocks').expect(200);
+    expect(Object.keys(res.body.properties)).toEqual(
+      expect.arrayContaining(['effective', 'blocks']),
+    );
+    expect(res.body.properties).not.toHaveProperty('title');
+    expect(res.body.fieldsets.map((fieldset: any) => fieldset.id)).toEqual(
+      expect.arrayContaining(['dates', 'layout']),
+    );
+
+    // Without behaviors, and the type doesn't change
+    res = await get('/@types/Folder?behaviors=').expect(200);
+    expect(res.body.properties).not.toHaveProperty('effective');
+    res = await get('/@types/Folder').expect(200);
+    expect(res.body.properties).toHaveProperty('title');
+
+    await get('/@types/Folder?behaviors=unknown').expect(400);
+  });
+
   it('should return a list of types', () => testRequest(app, 'types/list'));
 
   it('should sort the list of types on title', async () => {

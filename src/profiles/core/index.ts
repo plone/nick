@@ -131,6 +131,7 @@ import addonsRoutes from '../../routes/addons/addons';
 import aiRoutes from '../../routes/ai/ai';
 import aliasesRoutes from '../../routes/aliases/aliases';
 import authenticationRoutes from '../../routes/authentication/authentication';
+import behaviorsRoutes from '../../routes/behaviors/behaviors';
 import breadcrumbsRoutes from '../../routes/breadcrumbs/breadcrumbs';
 import catalogRoutes from '../../routes/catalog/catalog';
 import commentsRoutes from '../../routes/comments/comments';
@@ -337,6 +338,7 @@ export function init(): void {
   routes.register(aiRoutes);
   routes.register(aliasesRoutes);
   routes.register(authenticationRoutes);
+  routes.register(behaviorsRoutes);
   routes.register(breadcrumbsRoutes);
   routes.register(catalogRoutes);
   routes.register(commentsRoutes);

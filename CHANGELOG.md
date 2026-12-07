@@ -10,6 +10,7 @@
 - Add the `@upgrade` endpoint, like plone.restapi: `GET` shows the versions of the core profile and the pending upgrade steps of the installed profiles, and `POST` runs them, like `pnpm seed:upgrade`, also as a dry run (`dry_run`) @sneridagh
 - Add the `@addons` endpoint, like plone.restapi: it lists the profiles of the configuration with their installed state and upgrade info, installs them and runs their upgrade steps. Profiles can't be uninstalled @sneridagh
 - Add the `@content-types` endpoint of plone.restapi, for the content types control panel of Plone frontends: list, read, create, copy, change and delete content types, with their title, description and the types which can be added inside them (`global_allow`, `allowed_content_types_mode` and `allowed_content_types`). The other settings, the behaviors and the workflows follow @sneridagh
+- Add the `@behaviors` endpoint of plone.restapi, which lists the behaviors which can be enabled on content types with the fields they add, the ordered `behaviors` setting of `@content-types`, and the `behaviors` parameter of `@types/<type>`, which previews the schema of a type with other behaviors. The `behaviors` vocabulary now also lists the behaviors with code, like `id_from_title`, and the markers `folderish` and `navigation_root` @sneridagh
 
 ### Bugfix
 
@@ -19,6 +20,7 @@
 - Make the site title required in the site control panel, like Plone: saving a control panel with an empty required field returns a 400. Run `pnpm seed:upgrade` (upgrade 1020) @sneridagh
 - Store a vocabulary term (`{ token, title }`) sent for a field with a vocabulary by its token, like plone.restapi, instead of storing the JSON of the term: `language`, choice fields and lists with a vocabulary, like `subjects`, accept a term or a token, so a client can send back what it read, like the select widget of Plone Aurora @sneridagh
 - Seed the actions of a profile which only has some of the categories @sneridagh
+- Fix `getAddons` of the client, which failed because the client sends no query string @sneridagh
 
 ### Breaking
 

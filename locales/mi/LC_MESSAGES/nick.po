@@ -23,7 +23,7 @@ msgid "&e = the triggering event, &c = the context, &u = the user"
 msgstr ""
 
 #. Default: "A content type with this id already exists"
-#: src/routes/content_types/content_types.ts:426
+#: src/routes/content_types/content_types.ts:510
 msgctxt "Routes|Content types"
 msgid "A content type with this id already exists"
 msgstr ""
@@ -220,25 +220,25 @@ msgid "After today"
 msgstr "I muri i tēnei rā"
 
 #. Default: "All types"
-#: src/routes/content_types/content_types.ts:41
+#: src/routes/content_types/content_types.ts:42
 msgctxt "Routes|Content types"
 msgid "All types"
 msgstr ""
 
 #. Default: "Allow adding content of this type in any folder"
-#: src/routes/content_types/content_types.ts:89
+#: src/routes/content_types/content_types.ts:95
 msgctxt "Routes|Content types"
 msgid "Allow adding content of this type in any folder"
 msgstr ""
 
 #. Default: "Allowed Content Types"
-#: src/models/type/type.ts:158
+#: src/models/type/type.ts:179
 msgctxt "Models|Type"
 msgid "Allowed Content Types"
 msgstr "Ngā Momo Ihirangi Whakaaetia"
 
 #. Default: "Allowed content types"
-#: src/routes/content_types/content_types.ts:104
+#: src/routes/content_types/content_types.ts:110
 msgctxt "Routes|Content types"
 msgid "Allowed content types"
 msgstr ""
@@ -454,10 +454,18 @@ msgid "Before today"
 msgstr "I mua i tēnei rā"
 
 #. Default: "Behaviors"
-#: src/models/type/type.ts:141
+#: src/models/type/type.ts:162
+#: src/routes/content_types/content_types.ts:74
+#: src/routes/content_types/content_types.ts:147
 msgctxt "Models|Type"
 msgid "Behaviors"
 msgstr "Ngā Whanonga"
+
+#. Default: "Behaviors can only be listed once"
+#: src/routes/content_types/content_types.ts:395
+msgctxt "Routes|Content types"
+msgid "Behaviors can only be listed once"
+msgstr ""
 
 #. Default: "Between dates"
 #: src/profiles/core/catalog.json:118
@@ -508,6 +516,12 @@ msgctxt "Profiles|Core|Behaviors|Versioning"
 msgid "Change Note"
 msgstr "Tuhipoka Whakarerekē"
 
+#. Default: "Children from query"
+#: src/helpers/behaviors/behaviors.ts:52
+msgctxt "Helpers|Behaviors"
+msgid "Children from query"
+msgstr ""
+
 #. Default: "Client secret"
 #: src/profiles/core/controlpanels/mail.json:93
 #: src/profiles/core/upgrades/1019/controlpanels/mail.json:93
@@ -542,7 +556,7 @@ msgstr ""
 
 #. Default: "Constraint not satisfied"
 #: src/helpers/schema/schema.ts:206
-#: src/routes/content_types/content_types.ts:294
+#: src/routes/content_types/content_types.ts:355
 msgctxt "Helpers|Schema"
 msgid "Constraint not satisfied"
 msgstr ""
@@ -608,7 +622,7 @@ msgid "Content type: {types}"
 msgstr ""
 
 #. Default: "Contents"
-#: src/routes/content_types/content_types.ts:64
+#: src/routes/content_types/content_types.ts:65
 #: src/profiles/core/actions.json:17
 msgctxt "Routes|Content types"
 msgid "Contents"
@@ -804,8 +818,8 @@ msgid "Delete the triggering item"
 msgstr ""
 
 #. Default: "Description"
-#: src/models/type/type.ts:165
-#: src/routes/content_types/content_types.ts:84
+#: src/models/type/type.ts:186
+#: src/routes/content_types/content_types.ts:90
 #: src/profiles/ai/controlpanels/ai.json:33
 #: src/profiles/core/behaviors/basic.json:16
 #: src/profiles/core/catalog.json:233
@@ -1065,31 +1079,32 @@ msgid "Execute transition {transition}"
 msgstr ""
 
 #. Default: "Expected a boolean"
-#: src/routes/content_types/content_types.ts:283
+#: src/routes/content_types/content_types.ts:344
 msgctxt "Routes|Content types"
 msgid "Expected a boolean"
 msgstr ""
 
 #. Default: "Expected a list"
-#: src/routes/content_types/content_types.ts:300
+#: src/routes/content_types/content_types.ts:361
+#: src/routes/content_types/content_types.ts:380
 msgctxt "Routes|Content types"
 msgid "Expected a list"
 msgstr ""
 
 #. Default: "Expected an object"
-#: src/routes/content_types/content_types.ts:504
+#: src/routes/content_types/content_types.ts:588
 msgctxt "Routes|Content types"
 msgid "Expected an object"
 msgstr ""
 
 #. Default: "Expected text"
-#: src/routes/content_types/content_types.ts:276
+#: src/routes/content_types/content_types.ts:337
 msgctxt "Routes|Content types"
 msgid "Expected text"
 msgstr ""
 
 #. Default: "Expected the id of a content type"
-#: src/routes/content_types/content_types.ts:414
+#: src/routes/content_types/content_types.ts:498
 msgctxt "Routes|Content types"
 msgid "Expected the id of a content type"
 msgstr ""
@@ -1125,13 +1140,13 @@ msgid "Feed"
 msgstr ""
 
 #. Default: "Field {id} already exists."
-#: src/routes/types/types.ts:231
+#: src/routes/types/types.ts:261
 msgctxt "Routes|Types"
 msgid "Field {id} already exists."
 msgstr ""
 
 #. Default: "Fieldset {id} already exists."
-#: src/routes/types/types.ts:206
+#: src/routes/types/types.ts:236
 msgctxt "Routes|Types"
 msgid "Fieldset {id} already exists."
 msgstr ""
@@ -1162,7 +1177,7 @@ msgid "File extension is {extension}"
 msgstr ""
 
 #. Default: "Filter Contained Types"
-#: src/models/type/type.ts:171
+#: src/models/type/type.ts:192
 msgctxt "Models|Type"
 msgid "Filter Contained Types"
 msgstr "Tātari Momo Kei Roto"
@@ -1194,6 +1209,12 @@ msgstr "Kōpaki"
 msgctxt "Profiles|Core|Catalog"
 msgid "Folder-like"
 msgstr "Rite ki te kōpaki"
+
+#. Default: "Folderish"
+#: src/helpers/behaviors/behaviors.ts:38
+msgctxt "Helpers|Behaviors"
+msgid "Folderish"
+msgstr ""
 
 #. Default: "Form"
 #: src/profiles/core/controlpanels/form.json:3
@@ -1229,9 +1250,15 @@ msgid "Full Name"
 msgstr ""
 
 #. Default: "General"
-#: src/routes/content_types/content_types.ts:59
+#: src/routes/content_types/content_types.ts:60
 msgctxt "Routes|Content types"
 msgid "General"
+msgstr ""
+
+#. Default: "Generates the id of new items from their title."
+#: src/helpers/behaviors/behaviors.ts:49
+msgctxt "Helpers|Behaviors"
+msgid "Generates the id of new items from their title."
 msgstr ""
 
 #. Default: "Gives the ability to rename an item from its edit form."
@@ -1242,7 +1269,7 @@ msgid "Gives the ability to rename an item from its edit form."
 msgstr "Ka tuku i te āheinga ki te whakaingoa anō i tētahi tūemi mai i tōna puka whakatika."
 
 #. Default: "Globally addable"
-#: src/routes/content_types/content_types.ts:93
+#: src/routes/content_types/content_types.ts:99
 msgctxt "Routes|Content types"
 msgid "Globally addable"
 msgstr ""
@@ -1369,7 +1396,7 @@ msgid "Invalid depth."
 msgstr ""
 
 #. Default: "Invalid id"
-#: src/routes/content_types/content_types.ts:403
+#: src/routes/content_types/content_types.ts:487
 msgctxt "Routes|Content types"
 msgid "Invalid id"
 msgstr ""
@@ -1382,7 +1409,7 @@ msgid "Invalid move."
 msgstr ""
 
 #. Default: "Invalid parameter factory."
-#: src/routes/types/types.ts:226
+#: src/routes/types/types.ts:256
 msgctxt "Routes|Types"
 msgid "Invalid parameter factory."
 msgstr ""
@@ -1413,11 +1440,23 @@ msgctxt "Profiles|Core|Catalog"
 msgid "Is"
 msgstr "Ko"
 
+#. Default: "Items of this type are the root of the navigation of the items inside them."
+#: src/helpers/behaviors/behaviors.ts:43
+msgctxt "Helpers|Behaviors"
+msgid "Items of this type are the root of the navigation of the items inside them."
+msgstr ""
+
 #. Default: "Items of this type can act as a folder containing other items. What content types should be allowed inside?"
-#: src/models/type/type.ts:172
+#: src/models/type/type.ts:193
 msgctxt "Models|Type"
 msgid "Items of this type can act as a folder containing other items. What content types should be allowed inside?"
 msgstr "Ka taea e ngā tūemi o tēnei momo te mahi hei kōpaki e pupuri ana i ētahi atu tūemi. Ko ēhea momo ihirangi e whakaaetia kia noho ki roto?"
+
+#. Default: "Items of this type can contain other items."
+#: src/helpers/behaviors/behaviors.ts:39
+msgctxt "Helpers|Behaviors"
+msgid "Items of this type can contain other items."
+msgstr ""
 
 #. Default: "Jan"
 #: src/vocabularies/months/months.ts:49
@@ -1456,7 +1495,7 @@ msgid "June"
 msgstr ""
 
 #. Default: "Kept while all types are allowed"
-#: src/routes/content_types/content_types.ts:110
+#: src/routes/content_types/content_types.ts:116
 msgctxt "Routes|Content types"
 msgid "Kept while all types are allowed"
 msgstr ""
@@ -1516,6 +1555,12 @@ msgstr ""
 #: src/profiles/core/types/event.json:73
 msgctxt "Profiles|Core|Types|Event"
 msgid "List of attendees."
+msgstr ""
+
+#. Default: "Lists the results of the query of an item as its children."
+#: src/helpers/behaviors/behaviors.ts:53
+msgctxt "Helpers|Behaviors"
+msgid "Lists the results of the query of an item as its children."
 msgstr ""
 
 #. Default: "Location"
@@ -1714,7 +1759,7 @@ msgid "Missing credentials"
 msgstr "Kāore he taipitopito takiuru"
 
 #. Default: "Missing parameter title."
-#: src/routes/types/types.ts:193
+#: src/routes/types/types.ts:223
 msgctxt "Routes|Types"
 msgid "Missing parameter title."
 msgstr ""
@@ -1781,6 +1826,12 @@ msgctxt "Profiles|Core|Controlpanels|Language"
 msgid "Multilingual"
 msgstr "Maha-reo"
 
+#. Default: "Name from title"
+#: src/helpers/behaviors/behaviors.ts:48
+msgctxt "Helpers|Behaviors"
+msgid "Name from title"
+msgstr ""
+
 #. Default: "Name of a person to contact about this event."
 #: src/profiles/core/types/event.json:86
 msgctxt "Profiles|Core|Types|Event"
@@ -1799,6 +1850,12 @@ msgstr ""
 msgctxt "Profiles|Core|Catalog"
 msgid "Navigation path"
 msgstr "Ara whakatere"
+
+#. Default: "Navigation root"
+#: src/helpers/behaviors/behaviors.ts:42
+msgctxt "Helpers|Behaviors"
+msgid "Navigation root"
+msgstr ""
 
 #. Default: "News"
 #: src/helpers/i18n/i18n.test.ts:14
@@ -1856,13 +1913,13 @@ msgid "No transition specified."
 msgstr ""
 
 #. Default: "No types"
-#: src/routes/content_types/content_types.ts:43
+#: src/routes/content_types/content_types.ts:44
 msgctxt "Routes|Content types"
 msgid "No types"
 msgstr ""
 
 #. Default: "No types can be selected when no types are allowed"
-#: src/routes/content_types/content_types.ts:323
+#: src/routes/content_types/content_types.ts:407
 msgctxt "Routes|Content types"
 msgid "No types can be selected when no types are allowed"
 msgstr ""
@@ -1912,7 +1969,7 @@ msgstr ""
 #: src/routes/addons/addons.ts:59
 #: src/routes/content/content.ts:226
 #: src/routes/content/content.ts:554
-#: src/routes/content_types/content_types.ts:180
+#: src/routes/content_types/content_types.ts:206
 #: src/routes/controlpanels/controlpanels.ts:168
 #: src/routes/controlpanels/controlpanels.ts:407
 #: src/routes/controlpanels/controlpanels.ts:444
@@ -1939,10 +1996,10 @@ msgstr ""
 #: src/routes/scheduled_jobs/scheduled_jobs.ts:43
 #: src/routes/scheduled_jobs/scheduled_jobs.ts:63
 #: src/routes/translations/translations.ts:33
-#: src/routes/types/types.ts:59
-#: src/routes/types/types.ts:171
-#: src/routes/types/types.ts:329
-#: src/routes/types/types.ts:376
+#: src/routes/types/types.ts:60
+#: src/routes/types/types.ts:201
+#: src/routes/types/types.ts:359
+#: src/routes/types/types.ts:406
 #: src/routes/users/users.ts:85
 #: src/routes/users/users.ts:248
 #: src/routes/users/users.ts:502
@@ -2378,8 +2435,8 @@ msgstr ""
 #. Default: "Required input is missing."
 #: src/helpers/schema/schema.ts:179
 #: src/routes/content/content.ts:903
-#: src/routes/content_types/content_types.ts:269
-#: src/routes/content_types/content_types.ts:392
+#: src/routes/content_types/content_types.ts:330
+#: src/routes/content_types/content_types.ts:476
 #: src/routes/controlpanels/controlpanels.ts:350
 msgctxt "Helpers|Schema"
 msgid "Required input is missing."
@@ -2517,7 +2574,7 @@ msgid "Select an image that will be used in listing and teaser blocks."
 msgstr "Tīpakohia he whakaahua hei whakamahi i ngā poraka rārangi me ngā poraka whakarāpopoto."
 
 #. Default: "Select at least one type"
-#: src/routes/content_types/content_types.ts:318
+#: src/routes/content_types/content_types.ts:402
 msgctxt "Routes|Content types"
 msgid "Select at least one type"
 msgstr ""
@@ -2529,8 +2586,8 @@ msgid "Select the workflow transition to attempt"
 msgstr ""
 
 #. Default: "Selected types"
-#: src/routes/content_types/content_types.ts:42
-#: src/routes/content_types/content_types.ts:121
+#: src/routes/content_types/content_types.ts:43
+#: src/routes/content_types/content_types.ts:127
 msgctxt "Routes|Content types"
 msgid "Selected types"
 msgstr ""
@@ -2875,8 +2932,14 @@ msgctxt "Content rules|Actions|Version item"
 msgid "The comment added to the history while versioning the content."
 msgstr ""
 
+#. Default: "The complete list of the type's behaviors. Their order sets where their fields appear in the edit form."
+#: src/routes/content_types/content_types.ts:134
+msgctxt "Routes|Content types"
+msgid "The complete list of the type's behaviors. Their order sets where their fields appear in the edit form."
+msgstr ""
+
 #. Default: "The content type still has items"
-#: src/routes/content_types/content_types.ts:536
+#: src/routes/content_types/content_types.ts:642
 msgctxt "Routes|Content types"
 msgid "The content type still has items"
 msgstr ""
@@ -3078,7 +3141,7 @@ msgid "The short name of an item (used in the url)"
 msgstr "Te ingoa poto o tētahi tūemi (ka whakamahia i te url)"
 
 #. Default: "The site content type cannot be deleted"
-#: src/routes/content_types/content_types.ts:525
+#: src/routes/content_types/content_types.ts:631
 msgctxt "Routes|Content types"
 msgid "The site content type cannot be deleted"
 msgstr ""
@@ -3226,7 +3289,7 @@ msgid "Tip: you can use * to autocomplete."
 msgstr "Tohutohu: ka taea te whakamahi i te * hei whakaoti aunoa."
 
 #. Default: "Title"
-#: src/routes/content_types/content_types.ts:77
+#: src/routes/content_types/content_types.ts:83
 #: src/profiles/ai/controlpanels/ai.json:29
 #: src/profiles/core/behaviors/basic.json:24
 #: src/profiles/core/catalog.json:271
@@ -3302,7 +3365,7 @@ msgid "Type"
 msgstr "Momo"
 
 #. Default: "Type Name"
-#: src/models/type/type.ts:180
+#: src/models/type/type.ts:201
 msgctxt "Models|Type"
 msgid "Type Name"
 msgstr "Ingoa Momo"
@@ -3320,9 +3383,16 @@ msgctxt "Profiles|Core|Actions"
 msgid "URL management"
 msgstr ""
 
+#. Default: "Unknown behaviors: {behaviors}"
+#: src/routes/content_types/content_types.ts:390
+#: src/routes/types/types.ts:162
+msgctxt "Routes|Content types"
+msgid "Unknown behaviors: {behaviors}"
+msgstr ""
+
 #. Default: "Unknown field"
-#: src/routes/content_types/content_types.ts:265
-#: src/routes/content_types/content_types.ts:385
+#: src/routes/content_types/content_types.ts:326
+#: src/routes/content_types/content_types.ts:469
 msgctxt "Routes|Content types"
 msgid "Unknown field"
 msgstr ""
@@ -3334,7 +3404,7 @@ msgid "Unknown roles: {roles}"
 msgstr ""
 
 #. Default: "Unknown types: {types}"
-#: src/routes/content_types/content_types.ts:312
+#: src/routes/content_types/content_types.ts:373
 msgctxt "Routes|Content types"
 msgid "Unknown types: {types}"
 msgstr ""
@@ -3556,7 +3626,7 @@ msgid "When this date is reached, the content will no longer be visible in listi
 msgstr "Ina tae ki tēnei rā, kāore te ihirangi e puta anō i ngā rārangi me ngā rapunga."
 
 #. Default: "Whether all types, only the selected types, or no types can be added inside content of this type"
-#: src/routes/content_types/content_types.ts:98
+#: src/routes/content_types/content_types.ts:104
 msgctxt "Routes|Content types"
 msgid "Whether all types, only the selected types, or no types can be added inside content of this type"
 msgstr ""
@@ -3663,7 +3733,7 @@ msgstr ""
 #: src/routes/recyclebin/recyclebin.ts:114
 #: src/routes/recyclebin/recyclebin.ts:212
 #: src/routes/translations/translations.ts:39
-#: src/routes/types/types.ts:43
+#: src/routes/types/types.ts:44
 #: src/routes/users/users.ts:485
 msgctxt "Helpers|Handler"
 msgid "You are not authorized to access this resource."

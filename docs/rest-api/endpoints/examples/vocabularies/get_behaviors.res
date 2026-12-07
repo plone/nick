@@ -17,6 +17,10 @@ Content-Type: application/json
       "token": "categorization"
     },
     {
+      "title": "Children from query",
+      "token": "children_from_query"
+    },
+    {
       "title": "Dates",
       "token": "dates"
     },
@@ -27,6 +31,18 @@ Content-Type: application/json
     {
       "title": "Exclude from navigation",
       "token": "exclude_from_nav"
+    },
+    {
+      "title": "Folderish",
+      "token": "folderish"
+    },
+    {
+      "title": "Name from title",
+      "token": "id_from_title"
+    },
+    {
+      "title": "Navigation root",
+      "token": "navigation_root"
     },
     {
       "title": "Ownership",
@@ -45,5 +61,5 @@ Content-Type: application/json
       "token": "versioning"
     }
   ],
-  "items_total": 10
+  "items_total": 14
 }
