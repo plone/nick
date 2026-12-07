@@ -7,7 +7,7 @@ const login = await cli.login({
 
 await cli.updateContentType({
   token: login.data.token,
-  id: 'Event',
+  type: 'Event',
   data: {
     behaviors: ['dublin_core', 'dates', 'blocks', 'folderish'],
   },
