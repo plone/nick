@@ -136,6 +136,7 @@ import catalogRoutes from '../../routes/catalog/catalog';
 import commentsRoutes from '../../routes/comments/comments';
 import contentRoutes from '../../routes/content/content';
 import contentRulesRoutes from '../../routes/content_rules/content_rules';
+import contentTypesRoutes from '../../routes/content_types/content_types';
 import contextnavigationRoutes from '../../routes/contextnavigation/contextnavigation';
 import controlpanelsRoutes from '../../routes/controlpanels/controlpanels';
 import databaseRoutes from '../../routes/database/database';
@@ -340,6 +341,7 @@ export function init(): void {
   routes.register(catalogRoutes);
   routes.register(commentsRoutes);
   routes.register(contentRulesRoutes);
+  routes.register(contentTypesRoutes);
   routes.register(contextnavigationRoutes);
   routes.register(controlpanelsRoutes);
   routes.register(databaseRoutes);

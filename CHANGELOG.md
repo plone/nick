@@ -9,6 +9,7 @@
 - Add the `@portrait/<userid>` endpoint, which returns the portrait image of a user, and `@portrait` for the logged in user, like plone.restapi @sneridagh
 - Add the `@upgrade` endpoint, like plone.restapi: `GET` shows the versions of the core profile and the pending upgrade steps of the installed profiles, and `POST` runs them, like `pnpm seed:upgrade`, also as a dry run (`dry_run`) @sneridagh
 - Add the `@addons` endpoint, like plone.restapi: it lists the profiles of the configuration with their installed state and upgrade info, installs them and runs their upgrade steps. Profiles can't be uninstalled @sneridagh
+- Add the `@content-types` endpoint of plone.restapi, for the content types control panel of Plone frontends: list, read, create, copy, change and delete content types, with their title, description and the types which can be added inside them (`global_allow`, `allowed_content_types_mode` and `allowed_content_types`). The other settings, the behaviors and the workflows follow @sneridagh
 
 ### Bugfix
 

@@ -1,0 +1,13 @@
+PATCH /@content-types/conference_event HTTP/1.1
+Accept: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImZ1bGxuYW1lIjoiQWRtaW4iLCJpYXQiOjE2NDkzMTI0NDl9.RS1Ny_r0v7vIylFfK6q0JVJrkiDuTOh9iG9IL8xbzAk
+Content-Type: application/json
+
+{
+  "global_allow": false,
+  "allowed_content_types_mode": "selected",
+  "allowed_content_types": [
+    "Image",
+    "File"
+  ]
+}

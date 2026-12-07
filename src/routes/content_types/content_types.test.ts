@@ -1,0 +1,205 @@
+/**
+ * Content types tests.
+ * @module routes/content_types/content_types
+ */
+
+// External imports
+import request from 'supertest';
+import { describe, expect, it } from 'vitest';
+
+// Internal imports
+import app from '../../app';
+import { adminToken } from '../../helpers/tests/tests';
+
+const admin = (req: request.Test) =>
+  req
+    .set('Accept', 'application/json')
+    .set('Authorization', `Bearer ${adminToken}`);
+
+const type = (id: string) => global.txn!('type').where({ id }).first();
+
+describe('Content types', () => {
+  it('should list the content types', async () => {
+    const res = await admin(request(app).get('/@content-types')).expect(200);
+    expect(res.body['@id']).toBe('http://localhost:8080/@content-types');
+    expect(res.body.items_total).toBe(res.body.items.length);
+    expect(res.body.items.map((item: any) => item.id)).toContain('Folder');
+  });
+
+  it('should get a content type with its settings', async () => {
+    const res = await admin(request(app).get('/@content-types/Folder')).expect(
+      200,
+    );
+    expect(res.body).toMatchObject({
+      '@id': 'http://localhost:8080/@content-types/Folder',
+      id: 'Folder',
+      title: 'Folder',
+      content_count: 3,
+      data: {
+        title: 'Folder',
+        global_allow: true,
+        allowed_content_types_mode: { token: 'all', title: 'All types' },
+        allowed_content_types: [],
+      },
+      workflow: {
+        chain: ['simple_publication_workflow'],
+        follows_default: false,
+      },
+    });
+    expect(res.body.schema.fieldsets.map((f: any) => f.id)).toStrictEqual([
+      'general',
+      'contents',
+    ]);
+    await admin(request(app).get('/@content-types/Unknown')).expect(404);
+  });
+
+  it('should change the settings of a content type', async () => {
+    await admin(request(app).patch('/@content-types/Folder'))
+      .send({
+        title: 'Map',
+        global_allow: false,
+        allowed_content_types_mode: 'selected',
+        allowed_content_types: [{ token: 'Image', title: 'Image' }, 'File'],
+      })
+      .expect(204);
+    expect(await type('Folder')).toMatchObject({
+      title: 'Map',
+      global_allow: false,
+      filter_content_types: true,
+      allowed_content_types: ['Image', 'File'],
+    });
+    const res = await admin(request(app).get('/@content-types/Folder')).expect(
+      200,
+    );
+    expect(res.body.data.allowed_content_types).toStrictEqual([
+      { token: 'Image', title: 'Image' },
+      { token: 'File', title: 'File' },
+    ]);
+
+    // All types keeps the selection
+    await admin(request(app).patch('/@content-types/Folder'))
+      .send({ allowed_content_types_mode: { token: 'all' } })
+      .expect(204);
+    expect(await type('Folder')).toMatchObject({
+      filter_content_types: false,
+      allowed_content_types: ['Image', 'File'],
+    });
+  });
+
+  it('should validate the settings before storing any', async () => {
+    const res = await admin(request(app).patch('/@content-types/Folder'))
+      .send({
+        title: '',
+        description: 'Changed',
+        allowed_content_types_mode: 'none',
+        unknown: true,
+      })
+      .expect(400);
+    expect(
+      JSON.parse(res.body.message).map((error: any) => error.field),
+    ).toStrictEqual(['unknown', 'title']);
+    expect((await type('Folder')).description).not.toBe('Changed');
+
+    // The mode is checked against the stored selection
+    await admin(request(app).patch('/@content-types/Folder'))
+      .send({ allowed_content_types: ['Image'] })
+      .expect(204);
+    await admin(request(app).patch('/@content-types/Folder'))
+      .send({ allowed_content_types_mode: 'none' })
+      .expect(400);
+    await admin(request(app).patch('/@content-types/Folder'))
+      .send({
+        allowed_content_types_mode: 'selected',
+        allowed_content_types: [],
+      })
+      .expect(400);
+    await admin(request(app).patch('/@content-types/Folder'))
+      .send({ allowed_content_types: ['Unknown'] })
+      .expect(400);
+  });
+
+  it('should create a content type', async () => {
+    const res = await admin(request(app).post('/@content-types'))
+      .send({ title: 'Conference event', description: 'An event.' })
+      .expect(201);
+    expect(res.headers.location).toBe(
+      'http://localhost:8080/@content-types/conference_event',
+    );
+    expect(res.body).toMatchObject({
+      id: 'conference_event',
+      content_count: 0,
+      data: {
+        title: 'Conference event',
+        description: 'An event.',
+        global_allow: true,
+        allowed_content_types_mode: { token: 'none' },
+      },
+    });
+    expect((await type('conference_event')).schema.behaviors).toStrictEqual([
+      'dublin_core',
+      'id_from_title',
+    ]);
+
+    // The id exists
+    await admin(request(app).post('/@content-types'))
+      .send({ title: 'Conference event' })
+      .expect(409);
+
+    // A title is required, and only known fields are accepted
+    await admin(request(app).post('/@content-types'))
+      .send({ description: 'No title' })
+      .expect(400);
+    await admin(request(app).post('/@content-types'))
+      .send({ title: 'Other', global_allow: false })
+      .expect(400);
+  });
+
+  it('should copy a content type', async () => {
+    const res = await admin(request(app).post('/@content-types'))
+      .send({ id: 'ConferenceEvent', title: 'Conference', copy_from: 'Event' })
+      .expect(201);
+    const event = await type('Event');
+    expect(res.body.data.description).toBe(event.description);
+    expect(await type('ConferenceEvent')).toMatchObject({
+      title: 'Conference',
+      schema: event.schema,
+      workflow: event.workflow,
+      global_allow: event.global_allow,
+    });
+    await admin(request(app).post('/@content-types'))
+      .send({ title: 'Copy', copy_from: 'Unknown' })
+      .expect(400);
+  });
+
+  it('should delete a content type without items', async () => {
+    await admin(request(app).post('/@content-types'))
+      .send({ id: 'Empty', title: 'Empty' })
+      .expect(201);
+    await admin(request(app).patch('/@content-types/Folder'))
+      .send({
+        allowed_content_types_mode: 'selected',
+        allowed_content_types: ['Empty', 'Image'],
+      })
+      .expect(204);
+    await admin(request(app).delete('/@content-types/Empty')).expect(204);
+    expect(await type('Empty')).toBeUndefined();
+    expect((await type('Folder')).allowed_content_types).toStrictEqual([
+      'Image',
+    ]);
+
+    // Not while it has items, and never the type of the site
+    const res = await admin(
+      request(app).delete('/@content-types/Folder'),
+    ).expect(409);
+    expect(res.body).toStrictEqual({
+      content_count: 3,
+      error: { type: 'Conflict', message: 'The content type still has items' },
+    });
+    await admin(request(app).delete('/@content-types/Site')).expect(400);
+  });
+
+  it('should only let site managers manage content types', async () => {
+    await request(app).get('/@content-types').expect(401);
+    await request(app).post('/@content-types').send({ title: 'X' }).expect(401);
+  });
+});
