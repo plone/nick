@@ -49,7 +49,12 @@ describe('Content types', () => {
     expect(res.body.schema.fieldsets.map((f: any) => f.id)).toStrictEqual([
       'general',
       'contents',
+      'behaviors',
     ]);
+    expect(res.body.data.behaviors).toContainEqual({
+      token: 'folderish',
+      title: 'Folderish',
+    });
     await admin(request(app).get('/@content-types/Unknown')).expect(404);
   });
 
@@ -84,6 +89,56 @@ describe('Content types', () => {
       filter_content_types: false,
       allowed_content_types: ['Image', 'File'],
     });
+  });
+
+  it('should change the behaviors of a content type', async () => {
+    // A behavior of a removed add-on is kept, but not listed
+    const folder = await type('Folder');
+    await global.txn!('type')
+      .where({ id: 'Folder' })
+      .update({
+        schema: {
+          ...folder.schema,
+          behaviors: [...folder.schema.behaviors, 'removed_addon'],
+        },
+      });
+    let res = await admin(request(app).get('/@content-types/Folder')).expect(
+      200,
+    );
+    expect(
+      res.body.data.behaviors.map((term: any) => term.token),
+    ).not.toContain('removed_addon');
+
+    // The list replaces the behaviors, in its order
+    await admin(request(app).patch('/@content-types/Folder'))
+      .send({
+        behaviors: [{ token: 'blocks' }, 'dublin_core', 'folderish'],
+      })
+      .expect(204);
+    const updated = await type('Folder');
+    expect(updated.schema.behaviors).toStrictEqual([
+      'blocks',
+      'dublin_core',
+      'folderish',
+      'removed_addon',
+    ]);
+    expect(updated._schema.properties).toHaveProperty('blocks');
+    expect(updated._schema.properties).toHaveProperty('title');
+    expect(updated._schema.properties).not.toHaveProperty('effective');
+    res = await admin(request(app).get('/@content-types/Folder')).expect(200);
+    expect(res.body.data.behaviors).toStrictEqual([
+      { token: 'blocks', title: 'Blocks' },
+      { token: 'dublin_core', title: 'Dublin Core metadata' },
+      { token: 'folderish', title: 'Folderish' },
+    ]);
+
+    // Unknown and repeated behaviors
+    await admin(request(app).patch('/@content-types/Folder'))
+      .send({ behaviors: ['unknown'] })
+      .expect(400);
+    await admin(request(app).patch('/@content-types/Folder'))
+      .send({ behaviors: ['blocks', 'blocks'] })
+      .expect(400);
   });
 
   it('should validate the settings before storing any', async () => {

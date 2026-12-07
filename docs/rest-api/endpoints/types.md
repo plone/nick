@@ -41,6 +41,16 @@ Or use the client directly:
 
 The schema is returned with the content type `application/json+schema`, like in plone.restapi. Like the `@types` listing, it is only available to authenticated users; anonymous users get `401 Unauthorized`. Every type in the listing has its `id` and, besides `addable`, `immediately_addable`.
 
+### Preview the schema with other behaviors
+
+Add a `behaviors` parameter with the comma-separated names of behaviors to get the schema the content type would have with these behaviors, in this order:
+
+```http
+{% include_relative examples/types/get_with_behaviors.req %}
+```
+
+The content type doesn't change. Like the `behaviors` setting of the [`@content-types`](content-types.md) endpoint, the list is complete: behaviors left out are disabled in the preview. The fields of the content type itself are kept. An empty value previews the schema without any behavior. Unknown behaviors give `400 Bad Request`. The [`@behaviors`](behaviors.md) endpoint lists the behaviors.
+
 ## Get a field or a fieldset
 
 `/@types/<type>/<name>` returns the JSON schema of the field or the fieldset with that name, e.g. `/@types/Page/title` or `/@types/Page/default`, or `404 Not Found`.

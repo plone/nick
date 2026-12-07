@@ -92,6 +92,22 @@ Settings which are not sent keep their value. A choice can be sent as its token 
 {% include_relative examples/content_types/patch_invalid.res %}
 ```
 
+### Change the Behaviors
+
+`behaviors` is the complete, ordered list of the behaviors of the type, from the [`@behaviors`](behaviors.md) endpoint. A `PATCH` replaces the list, so a behavior left out is disabled:
+
+```http
+{% include_relative examples/content_types/patch_behaviors.req %}
+```
+
+Or use the client directly:
+
+```ts
+{% include_relative examples/content_types/patch_behaviors.ts %}
+```
+
+Behaviors stored on the type which aren't known, like those of a removed add-on, aren't listed and are kept. Use the `behaviors` parameter of the [`@types`](types.md) endpoint to preview the edit form with other behaviors.
+
 ## Create a Content Type
 
 Send a `POST` request to `@content-types` with a `title`, and optionally an `id` and a `description`:

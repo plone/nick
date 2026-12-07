@@ -12,6 +12,7 @@ import { omit, pick } from 'es-toolkit/object';
 import slugify from 'slugify';
 
 // Internal imports
+import { getBehaviors } from '../../helpers/behaviors/behaviors';
 import { RequestException } from '../../helpers/error/error';
 import { translateSchema } from '../../helpers/schema/schema';
 import models from '../../models';
@@ -145,6 +146,35 @@ export default [
     handler: async (req: Request, trx: Knex.Transaction) => {
       checkAuthenticated(req);
       const type = await fetchType(req, trx);
+
+      // Preview the schema with other behaviors, in this order
+      if (typeof req.query?.behaviors === 'string') {
+        const names = req.query.behaviors
+          .split(',')
+          .map((name: string) => name.trim())
+          .filter((name: string) => name !== '');
+        const known = (await getBehaviors(req, trx)).map(
+          (behavior) => behavior.name,
+        );
+        const unknown = names.filter((name: string) => !known.includes(name));
+        if (unknown.length > 0) {
+          throw new RequestException(400, {
+            message: req.i18n('Unknown behaviors: {behaviors}', {
+              behaviors: unknown.join(', '),
+            }),
+          });
+        }
+        return {
+          headers: {
+            'content-type': 'application/json+schema',
+          },
+          json: typeSchema(req, {
+            title: type.title,
+            _schema: await type.buildSchema(trx, names),
+          }),
+        };
+      }
+
       return {
         headers: {
           'content-type': 'application/json+schema',

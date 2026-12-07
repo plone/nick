@@ -9,6 +9,7 @@ import type { Json, Request, Schema } from '../../types';
 
 // Internal imports
 import { idFromTitle } from '../../behaviors/id_from_title/id_from_title';
+import { getBehaviors } from '../../helpers/behaviors/behaviors';
 import { RequestException } from '../../helpers/error/error';
 import { getRootUrl } from '../../helpers/url/url';
 import { termToken } from '../../helpers/utils/utils';
@@ -68,6 +69,11 @@ function getSettingsSchema(req: Request): Schema {
           'allowed_content_types',
         ],
       },
+      {
+        id: 'behaviors',
+        title: req.i18n('Behaviors'),
+        fields: ['behaviors'],
+      },
     ],
     properties: {
       title: {
@@ -119,6 +125,26 @@ function getSettingsSchema(req: Request): Schema {
           },
         },
         title: req.i18n('Selected types'),
+        type: 'array',
+        uniqueItems: true,
+      },
+      behaviors: {
+        additionalItems: true,
+        default: [],
+        description: req.i18n(
+          "The complete list of the type's behaviors. Their order sets where their fields appear in the edit form.",
+        ),
+        factory: 'Multiple Choice',
+        items: {
+          description: '',
+          factory: 'Choice',
+          title: '',
+          type: 'string',
+          vocabulary: {
+            '@id': `${getRootUrl(req)}/@vocabularies/behaviors`,
+          },
+        },
+        title: req.i18n('Behaviors'),
         type: 'array',
         uniqueItems: true,
       },
@@ -183,6 +209,40 @@ async function fetchType(req: Request, trx: Knex.Transaction): Promise<any> {
 }
 
 /**
+ * Get the names of the behaviors which can be enabled on a content type.
+ * @method getBehaviorNames
+ * @param {Request} req Request object.
+ * @param {Knex.Transaction} trx Transaction object.
+ * @returns {Promise<string[]>} Names of the behaviors.
+ */
+async function getBehaviorNames(
+  req: Request,
+  trx: Knex.Transaction,
+): Promise<string[]> {
+  return (await getBehaviors(req, trx)).map((behavior) => behavior.name);
+}
+
+/**
+ * Get the behaviors of a type, in their order. Behaviors which are stored on
+ * the type but are unknown, like those of a removed add-on, aren't listed.
+ * @method getTypeBehaviors
+ * @param {Object} type The type.
+ * @param {Request} req Request object.
+ * @param {Knex.Transaction} trx Transaction object.
+ * @returns {Promise<string[]>} Names of the behaviors.
+ */
+async function getTypeBehaviors(
+  type: any,
+  req: Request,
+  trx: Knex.Transaction,
+): Promise<string[]> {
+  const known = await getBehaviorNames(req, trx);
+  return (type.schema?.behaviors || []).filter((name: string) =>
+    known.includes(name),
+  );
+}
+
+/**
  * Get the JSON of a type, like plone.restapi.
  * @method typeToJson
  * @param {Object} type The type.
@@ -213,6 +273,7 @@ async function typeToJson(
           title: getModeTitles(req)[mode],
         },
         allowed_content_types: type.allowed_content_types || [],
+        behaviors: await getTypeBehaviors(type, req, trx),
       },
       schema,
       req,
@@ -311,6 +372,29 @@ async function validateSettings(
           'allowed_content_types',
           req.i18n('Unknown types: {types}', { types: unknown.join(', ') }),
         );
+      }
+    }
+  }
+  if (Object.hasOwn(body, 'behaviors')) {
+    if (!Array.isArray(body.behaviors)) {
+      error('behaviors', req.i18n('Expected a list'));
+    } else {
+      const names: string[] = body.behaviors.map(termToken);
+      const known = await getBehaviorNames(req, trx);
+      const unknown = names.filter(
+        (name) => typeof name !== 'string' || !known.includes(name),
+      );
+      if (unknown.length > 0) {
+        error(
+          'behaviors',
+          req.i18n('Unknown behaviors: {behaviors}', {
+            behaviors: unknown.join(', '),
+          }),
+        );
+      } else if (new Set(names).size !== names.length) {
+        error('behaviors', req.i18n('Behaviors can only be listed once'));
+      } else {
+        values.behaviors = names;
       }
     }
   }
@@ -504,9 +588,31 @@ export default [
           { message: req.i18n('Expected an object'), error: 'ValidationError' },
         ]);
       }
-      const values = await validateSettings(req.body, type, req, trx);
+      const { behaviors, ...values } = await validateSettings(
+        req.body,
+        type,
+        req,
+        trx,
+      );
+
+      // The behaviors replace those of the type, unknown behaviors are kept
+      if (behaviors) {
+        const known = await getBehaviorNames(req, trx);
+        values.schema = {
+          ...type.schema,
+          behaviors: [
+            ...behaviors,
+            ...(type.schema?.behaviors || []).filter(
+              (name: string) => !known.includes(name),
+            ),
+          ],
+        };
+      }
       if (Object.keys(values).length > 0) {
-        await Type.update(type.id, values, trx);
+        const updated = await Type.update(type.id, values, trx);
+        if (behaviors) {
+          await updated.cacheSchema(trx);
+        }
       }
       return { status: 204 };
     },
