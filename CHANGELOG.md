@@ -11,6 +11,7 @@
 - Add the `@addons` endpoint, like plone.restapi: it lists the profiles of the configuration with their installed state and upgrade info, installs them and runs their upgrade steps. Profiles can't be uninstalled @sneridagh
 - Add the `@content-types` endpoint of plone.restapi, for the content types control panel of Plone frontends: list, read, create, copy, change and delete content types, with their title, description and the types which can be added inside them (`global_allow`, `allowed_content_types_mode` and `allowed_content_types`). The other settings, the behaviors and the workflows follow @sneridagh
 - Add the `@behaviors` endpoint of plone.restapi, which lists the behaviors which can be enabled on content types with the fields they add, the ordered `behaviors` setting of `@content-types`, and the `behaviors` parameter of `@types/<type>`, which previews the schema of a type with other behaviors. The `behaviors` vocabulary now also lists the behaviors with code, like `id_from_title`, and the markers `folderish` and `navigation_root` @sneridagh
+- Add the `@workflows` endpoint of plone.restapi, which lists the workflows and describes one with its states, who can see items in them, its transitions and the types using it, and the `workflow` of `@content-types/<type>`, which changes the workflow of a type and moves its items to the new states, suggested to keep who can see them, with a `dry_run` to plan the change @sneridagh
 
 ### Bugfix
 

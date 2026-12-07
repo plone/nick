@@ -54,7 +54,7 @@ Or use the client directly:
 - `content_count`: the number of items of the type, also those the user can't see
 - `schema`: the JSON schema of the settings, with fieldsets
 - `data`: the values of the settings; choices are terms (`{ token, title }`)
-- `workflow`: the workflow of the type. `chain` has the workflow of the type; Nick has one workflow per type, and no default workflow, so `follows_default` is `false`
+- `workflow`: the workflow of the type. `chain` has the workflow of the type; Nick has one workflow per type, and no default workflow, so `follows_default` is `false`. See [Change the Workflow](#change-the-workflow)
 
 The settings:
 
@@ -107,6 +107,62 @@ Or use the client directly:
 ```
 
 Behaviors stored on the type which aren't known, like those of a removed add-on, aren't listed and are kept. Use the `behaviors` parameter of the [`@types`](types.md) endpoint to preview the edit form with other behaviors.
+
+## Change the Workflow
+
+Send a `GET` request to `workflow` of the content type to get its workflow:
+
+```http
+{% include_relative examples/content_types/get_workflow.req %}
+```
+
+```http
+{% include_relative examples/content_types/get_workflow.res %}
+```
+
+Send a `POST` request to `workflow` of the content type to change it. The body has:
+
+| Property    | Description                                                                       |
+| ----------- | --------------------------------------------------------------------------------- |
+| `workflow`  | Id of the new workflow, from the [`@workflows`](workflows.md) endpoint. Required. |
+| `state_map` | Maps the states of the current workflow to states of the new one. Optional.       |
+| `dry_run`   | When `true`, nothing changes, and the response is the planned change.             |
+
+Nick content types always have a workflow and Nick has no default workflow, so `null` and `follows_default` give `400 Bad Request`, like unknown workflows and unknown states in `state_map`.
+
+### Plan the Change
+
+With `dry_run`, the response has the number of items of the type in each state, and a suggested new state for each:
+
+```http
+{% include_relative examples/content_types/post_workflow_dry_run.req %}
+```
+
+```http
+{% include_relative examples/content_types/post_workflow_dry_run.res %}
+```
+
+The suggested state keeps who can see the items: the most visible state of the new workflow which isn't more visible than the current state, comparing their `visibility` (`unknown` and `restricted` are the least visible, then `members`, then `anyone`). When every state is more visible, it's the least visible one. Among equally visible states, the one with the same id wins, then the one with the same title, then the initial state, then the first state. The counts include items the user can't see.
+
+### Apply the Change
+
+Without `dry_run`, the workflow of the type changes, the items of the type move to their new states, and their security is updated:
+
+```http
+{% include_relative examples/content_types/post_workflow.req %}
+```
+
+Or use the client directly:
+
+```ts
+{% include_relative examples/content_types/post_workflow.ts %}
+```
+
+```http
+{% include_relative examples/content_types/post_workflow.res %}
+```
+
+States left out of `state_map` get the suggested state. `changed` is the number of items of the type. The change happens during the request, so it can take long for types with many items. When the workflow stays the same, nothing changes and `changed` is `0`.
 
 ## Create a Content Type
 
