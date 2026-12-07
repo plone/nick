@@ -226,6 +226,90 @@ describe('Content types', () => {
       .expect(400);
   });
 
+  it('should change the workflow of a content type', async () => {
+    const view = (roles: string[]) =>
+      Object.fromEntries(roles.map((role) => [role, ['View']]));
+    await global.txn!('workflow').insert({
+      id: 'intranet_workflow',
+      title: 'Intranet Workflow',
+      description: '',
+      json: {
+        initial_state: 'private',
+        states: {
+          private: { title: 'Private', permissions: view(['Owner']) },
+          internal: { title: 'Internal', permissions: view(['Authenticated']) },
+          external: { title: 'External', permissions: view(['Anonymous']) },
+        },
+        transitions: {},
+      },
+    });
+    const post = (body: any) =>
+      admin(request(app).post('/@content-types/Event/workflow')).send(body);
+
+    let res = await admin(
+      request(app).get('/@content-types/Event/workflow'),
+    ).expect(200);
+    expect(res.body).toStrictEqual({
+      '@id': 'http://localhost:8080/@content-types/Event/workflow',
+      chain: ['simple_publication_workflow'],
+      follows_default: false,
+    });
+
+    // Plan the change
+    res = await post({ workflow: 'intranet_workflow', dry_run: true }).expect(
+      200,
+    );
+    expect(res.body).toStrictEqual({
+      workflow: 'intranet_workflow',
+      current: 'simple_publication_workflow',
+      states: [
+        { id: 'pending', count: 0, suggested: 'private' },
+        { id: 'private', count: 0, suggested: 'private' },
+        { id: 'published', count: 3, suggested: 'external' },
+      ],
+      unaffected: 0,
+    });
+    expect((await type('Event')).workflow).toBe('simple_publication_workflow');
+
+    // Invalid changes
+    await post({ follows_default: true }).expect(400);
+    await post({ workflow: null }).expect(400);
+    await post({ workflow: 'unknown' }).expect(400);
+    await post({
+      workflow: 'intranet_workflow',
+      state_map: { published: 'unknown' },
+    }).expect(400);
+
+    // Change it, with a state from the map
+    res = await post({
+      workflow: 'intranet_workflow',
+      state_map: { published: 'internal' },
+    }).expect(200);
+    expect(res.body).toStrictEqual({
+      workflow: 'intranet_workflow',
+      follows_default: false,
+      changed: 3,
+    });
+    expect((await type('Event')).workflow).toBe('intranet_workflow');
+    const states = await global.txn!('document')
+      .where({ type: 'Event' })
+      .pluck('workflow_state');
+    expect(states).toStrictEqual(['internal', 'internal', 'internal']);
+    const catalog = await global.txn!('catalog')
+      .join('document', 'catalog.document', 'document.uuid')
+      .where('document.type', 'Event')
+      .select('catalog._review_state', 'catalog._allowedUsersGroupsRoles');
+    catalog.forEach((row: any) => {
+      expect(row._review_state).toBe('internal');
+      expect(row._allowedUsersGroupsRoles).toContain('Authenticated');
+      expect(row._allowedUsersGroupsRoles).not.toContain('Anonymous');
+    });
+
+    // The same workflow changes nothing
+    res = await post({ workflow: 'intranet_workflow' }).expect(200);
+    expect(res.body.changed).toBe(0);
+  });
+
   it('should delete a content type without items', async () => {
     await admin(request(app).post('/@content-types'))
       .send({ id: 'Empty', title: 'Empty' })

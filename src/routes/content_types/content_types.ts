@@ -12,8 +12,9 @@ import { idFromTitle } from '../../behaviors/id_from_title/id_from_title';
 import { getBehaviors } from '../../helpers/behaviors/behaviors';
 import { RequestException } from '../../helpers/error/error';
 import { getRootUrl } from '../../helpers/url/url';
-import { termToken } from '../../helpers/utils/utils';
+import { mapAsync, termToken } from '../../helpers/utils/utils';
 import { serializeListTerms } from '../../helpers/vocabulary/vocabulary';
+import { suggestState } from '../../helpers/workflows/workflows';
 import models from '../../models';
 
 // Modes of the types which can be added inside items of a type
@@ -279,11 +280,7 @@ async function typeToJson(
       req,
       trx,
     ),
-    // Nick has one workflow per type, and no default workflow
-    workflow: {
-      chain: type.workflow ? [type.workflow] : [],
-      follows_default: false,
-    },
+    workflow: workflowSummary(type),
   } as unknown as Json;
 }
 
@@ -419,6 +416,61 @@ async function validateSettings(
   return values;
 }
 
+/**
+ * Get the workflow summary of a type.
+ * @method workflowSummary
+ * @param {Object} type The type.
+ * @returns {Object} The chain and whether it follows the default workflow.
+ */
+function workflowSummary(type: any): {
+  chain: string[];
+  follows_default: boolean;
+} {
+  // Nick has one workflow per type, and no default workflow
+  return {
+    chain: type.workflow ? [type.workflow] : [],
+    follows_default: false,
+  };
+}
+
+/**
+ * Plan the change of the workflow of a type: the number of items in each
+ * state, with the suggested new state.
+ * @method planWorkflowChange
+ * @param {Object} type The type.
+ * @param {Object} current The current workflow.
+ * @param {Object} target The new workflow.
+ * @param {Knex.Transaction} trx Transaction object.
+ * @returns {Promise<Object[]>} The states with their count and suggestion.
+ */
+async function planWorkflowChange(
+  type: any,
+  current: any,
+  target: any,
+  trx: Knex.Transaction,
+): Promise<{ id: string; count: number; suggested: string | null }[]> {
+  const rows = await trx('document')
+    .where({ type: type.id })
+    .groupBy('workflow_state')
+    .select('workflow_state')
+    .count('* as count');
+  const counts: Record<string, number> = Object.fromEntries(
+    rows.map((row: any) => [row.workflow_state, parseInt(`${row.count}`, 10)]),
+  );
+
+  // The states of the current workflow, in its order, and the states of
+  // items which aren't in it
+  const states = [
+    ...Object.keys(current?.json?.states || {}),
+    ...Object.keys(counts).filter((state) => !current?.json?.states?.[state]),
+  ];
+  return states.map((id) => ({
+    id,
+    count: counts[id] || 0,
+    suggested: suggestState(current?.json || {}, id, target.json),
+  }));
+}
+
 export default [
   {
     op: 'get',
@@ -444,7 +496,114 @@ export default [
   },
   {
     op: 'get',
-    view: '/@content-types/:type',
+    view: '/@content-types/:id/workflow',
+    permission: 'Manage Site',
+    client: 'getContentTypeWorkflow',
+    cache: 'manage',
+    handler: async (req: Request, trx: Knex.Transaction) => {
+      const type = await fetchType(req, trx);
+      return {
+        json: {
+          '@id': `${getRootUrl(req)}/@content-types/${encodeURIComponent(type.id)}/workflow`,
+          ...workflowSummary(type),
+        },
+      };
+    },
+  },
+  {
+    op: 'post',
+    view: '/@content-types/:id/workflow',
+    permission: 'Manage Site',
+    client: 'changeContentTypeWorkflow',
+    cache: 'alter',
+    handler: async (req: Request, trx: Knex.Transaction) => {
+      const Document = models.get('Document');
+      const Type = models.get('Type');
+      const Workflow = models.get('Workflow');
+      const type = await fetchType(req, trx);
+      const body = req.body || {};
+      const error = (field: string, message: string) =>
+        raiseErrors([{ field, message, error: 'ValidationError' }]);
+
+      // Nick assigns a workflow to each type, without a default workflow
+      if (body.follows_default === true) {
+        error('follows_default', req.i18n('Nick has no default workflow'));
+      }
+      if (typeof body.workflow === 'undefined') {
+        error('workflow', req.i18n('Expected a workflow'));
+      }
+      if (body.workflow === null) {
+        error('workflow', req.i18n('Content types need a workflow'));
+      }
+      const target = await Workflow.fetchById(body.workflow, {}, trx);
+      if (!target) {
+        error('workflow', req.i18n('Unknown workflow'));
+      }
+      const stateMap = body.state_map || {};
+      if (typeof stateMap !== 'object' || Array.isArray(stateMap)) {
+        error('state_map', req.i18n('Expected an object'));
+      }
+      const unknown = Object.values(stateMap).filter(
+        (state: any) => !target.json?.states?.[state],
+      );
+      if (unknown.length > 0) {
+        error(
+          'state_map',
+          req.i18n('Unknown states: {states}', { states: unknown.join(', ') }),
+        );
+      }
+
+      const current = await Workflow.fetchById(type.workflow, {}, trx);
+      const states = await planWorkflowChange(type, current, target, trx);
+
+      // Only plan the change
+      if (body.dry_run === true) {
+        return {
+          json: {
+            workflow: target.id,
+            current: current?.id || null,
+            states,
+            unaffected: 0,
+          },
+        };
+      }
+
+      // The same workflow: nothing changes
+      if (target.id === type.workflow) {
+        return {
+          json: { workflow: target.id, follows_default: false, changed: 0 },
+        };
+      }
+
+      // Assign the workflow, move the items to their new states and update
+      // their security
+      await Type.update(type.id, { workflow: target.id }, trx);
+      const newStates: Record<string, string> = Object.fromEntries(
+        states.map((state) => [
+          state.id,
+          stateMap[state.id] || state.suggested || target.json.initial_state,
+        ]),
+      );
+      const documents = await Document.fetchAll({ type: type.id }, {}, trx);
+      await mapAsync(documents.models, async (document: any) => {
+        const state = newStates[document.workflow_state];
+        if (state && state !== document.workflow_state) {
+          await document.updateAndFetch({ workflow_state: state }, trx);
+        }
+        await document.reindex(trx);
+      });
+      return {
+        json: {
+          workflow: target.id,
+          follows_default: false,
+          changed: documents.models.length,
+        },
+      };
+    },
+  },
+  {
+    op: 'get',
+    view: '/@content-types/:id',
     permission: 'Manage Site',
     client: 'getContentType',
     cache: 'manage',
