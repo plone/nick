@@ -7,7 +7,7 @@ const login = await cli.login({
 
 const { data } = await cli.changeContentTypeWorkflow({
   token: login.data.token,
-  id: 'Event',
+  type: 'Event',
   data: {
     workflow: 'intranet_workflow',
     state_map: { published: 'internal' },

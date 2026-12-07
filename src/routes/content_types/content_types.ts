@@ -496,7 +496,7 @@ export default [
   },
   {
     op: 'get',
-    view: '/@content-types/:id/workflow',
+    view: '/@content-types/:type/workflow',
     permission: 'Manage Site',
     client: 'getContentTypeWorkflow',
     cache: 'manage',
@@ -512,7 +512,7 @@ export default [
   },
   {
     op: 'post',
-    view: '/@content-types/:id/workflow',
+    view: '/@content-types/:type/workflow',
     permission: 'Manage Site',
     client: 'changeContentTypeWorkflow',
     cache: 'alter',
@@ -603,7 +603,7 @@ export default [
   },
   {
     op: 'get',
-    view: '/@content-types/:id',
+    view: '/@content-types/:type',
     permission: 'Manage Site',
     client: 'getContentType',
     cache: 'manage',
