@@ -2,6 +2,10 @@
 
 ## 3.1.3 (unreleased)
 
+### Feature
+
+- Add the `@relations` endpoint of plone.restapi, for the "Links and references" view of Plone frontends: list the relations by `source`, `target` and `relation`, also only the broken ones (`onlyBroken`), the stats of all relations, add and remove relations, and remove the broken relations with `@relations/rebuild`. The relations are the ones stored in the relation fields, like `relatedItems`. The client methods are named like those of `@plone/client`: `getRelations`, `getAllRelations`, `createRelations`, `deleteRelations` and `fixRelations` #148 @sneridagh
+
 ## 3.1.2 (2026-12-08)
 
 ### Feature
