@@ -9,7 +9,7 @@ Content-Type: application/json
       "id": "@plone/nick:default",
       "title": "Nick Example Content",
       "description": "Example content of Nick",
-      "version": "3.1.2",
+      "version": "3.1.3",
       "is_installed": true,
       "profile_type": "default",
       "install_profile_id": "@plone/nick:default",
