@@ -261,7 +261,7 @@ Content-Type: application/json+schema
     },
     "opengraph_image": {
       "behavior": "seo",
-      "description": "Override the Open Graph image, that Facebook and Twitter use. When empty the default lead image will be used. Recommended image ratio is 1.91:1 and 1200 x 630px.",
+      "description": "Override the Open Graph image, that Facebook and Twitter use. When empty the preview image or the lead image will be used. Recommended image ratio is 1.91:1 and 1200 x 630px.",
       "factory": "Image",
       "title": "Open Graph Image",
       "type": "object",

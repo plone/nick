@@ -2133,10 +2133,10 @@ msgctxt "Profiles|Core|Behaviors|Seo"
 msgid "Override the Open Graph description, that Facebook and Twitter use. When empty the default description will be used. Use maximum 155 characters."
 msgstr ""
 
-#. Default: "Override the Open Graph image, that Facebook and Twitter use. When empty the default lead image will be used. Recommended image ratio is 1.91:1 and 1200 x 630px."
+#. Default: "Override the Open Graph image, that Facebook and Twitter use. When empty the preview image or the lead image will be used. Recommended image ratio is 1.91:1 and 1200 x 630px."
 #: src/profiles/core/behaviors/seo.json:84
 msgctxt "Profiles|Core|Behaviors|Seo"
-msgid "Override the Open Graph image, that Facebook and Twitter use. When empty the default lead image will be used. Recommended image ratio is 1.91:1 and 1200 x 630px."
+msgid "Override the Open Graph image, that Facebook and Twitter use. When empty the preview image or the lead image will be used. Recommended image ratio is 1.91:1 and 1200 x 630px."
 msgstr ""
 
 #. Default: "Override the Open Graph title, that Facebook and Twitter use. When empty the default title will be used. Use maximum 60 characters."
