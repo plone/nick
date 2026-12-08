@@ -275,10 +275,6 @@ describe('export', () => {
       ).toEqual(['dublin_core', 'versioning', 'blocks']);
     });
 
-    it('maps the kitconcept.seo behavior to the seo behavior', () => {
-      expect(convertBehaviors({ 'kitconcept.seo': true })).toEqual(['seo']);
-    });
-
     it('adds folderish and navigation root', () => {
       expect(
         convertBehaviors(

@@ -121,7 +121,7 @@ Content-Type: application/json
         "type": "boolean"
       },
       "seo": {
-        "description": "Adds fields for search engine optimization, like kitconcept.seo.",
+        "description": "Adds fields for search engine optimization.",
         "factory": "Yes/No",
         "title": "SEO",
         "type": "boolean"

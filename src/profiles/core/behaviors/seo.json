@@ -1,7 +1,7 @@
 {
   "id": "seo",
   "title:i18n": "SEO",
-  "description:i18n": "Adds fields for search engine optimization, like kitconcept.seo.",
+  "description:i18n": "Adds fields for search engine optimization.",
   "schema": {
     "fieldsets": [
       {

@@ -5,7 +5,7 @@
 
 /**
  * Check if search engines should not index a document: its type has the
- * `seo` behavior and `seo_noindex` is set, like kitconcept.seo.
+ * `seo` behavior and `seo_noindex` is set.
  * @method isNoindex
  * @param {Object} document Document.
  * @param {Object} type Type of the document.

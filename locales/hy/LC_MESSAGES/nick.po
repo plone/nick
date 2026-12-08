@@ -122,10 +122,10 @@ msgctxt "Profiles|Core|Behaviors|Dates"
 msgid "Adds effective and expiration dates."
 msgstr "Ավելացնում է ուժի մտնելու և լրանալու ամսաթվեր։"
 
-#. Default: "Adds fields for search engine optimization, like kitconcept.seo."
+#. Default: "Adds fields for search engine optimization."
 #: src/profiles/core/behaviors/seo.json:4
 msgctxt "Profiles|Core|Behaviors|Seo"
-msgid "Adds fields for search engine optimization, like kitconcept.seo."
+msgid "Adds fields for search engine optimization."
 msgstr ""
 
 #. Default: "Adds keywords and language fields."
@@ -1397,8 +1397,8 @@ msgid "Information about rights held in and over this item."
 msgstr "Այս տարրի նկատմամբ իրավունքների մասին տեղեկություն։"
 
 #. Default: "Internal server error"
-#: src/app.ts:285
-#: src/app.ts:305
+#: src/app.ts:284
+#: src/app.ts:304
 msgctxt "App"
 msgid "Internal server error"
 msgstr "Ներքին սերվերի սխալ"
@@ -3155,7 +3155,7 @@ msgid "The group name you entered already exists."
 msgstr ""
 
 #. Default: "The id is already in use in this folder."
-#: src/app.ts:293
+#: src/app.ts:292
 msgctxt "App"
 msgid "The id is already in use in this folder."
 msgstr ""
@@ -3248,7 +3248,7 @@ msgid "The port of your local SMTP (outgoing email) server. Usually '25'."
 msgstr "Ձեր տեղական SMTP (ելքային նամակ) սերվերի պորտը։ Սովորաբար '25'։"
 
 #. Default: "The request body is not valid JSON."
-#: src/app.ts:323
+#: src/app.ts:322
 msgctxt "App"
 msgid "The request body is not valid JSON."
 msgstr ""

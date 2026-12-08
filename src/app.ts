@@ -206,8 +206,7 @@ routes.routes.map((route: Route) => {
               res.set(view.headers);
             }
 
-            // Ask search engines not to index items with `seo_noindex` set,
-            // like kitconcept.seo
+            // Ask search engines not to index items with `seo_noindex` set
             if (isNoindex(req.document, req.type)) {
               res.set('X-Robots-Tag', 'noindex');
             }

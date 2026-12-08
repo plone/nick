@@ -295,7 +295,6 @@ export const behaviorMapping: Record<string, string> = {
   'plone.navigationroot': 'navigation_root',
   'volto.blocks': 'blocks',
   'volto.preview_image_link': 'preview_image_link',
-  'kitconcept.seo': 'seo',
 };
 
 /**
