@@ -2,6 +2,10 @@
 
 ## 3.1.3 (unreleased)
 
+### Bugfix
+
+- Store a choice field whose choices are `True` and `False`, like `allow_discussion`, as a boolean, the value of its terms in Plone, so it reads back as `true` or `false` like plone.restapi instead of the string `"True"`. The token, the term or a boolean are accepted. #147 @sneridagh
+
 ## 3.1.2 (2026-12-08)
 
 ### Feature
