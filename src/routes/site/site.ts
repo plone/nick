@@ -11,7 +11,6 @@ import type { Knex } from 'knex';
 import { last } from 'es-toolkit/array';
 
 // Internal imports
-import config from '../../helpers/config/config';
 import { getRootUrl } from '../../helpers/url/url';
 import models from '../../models';
 
@@ -42,7 +41,7 @@ export default [
           },
           'plone.robots_txt': site?.robots_txt,
           'plone.site_logo': site?.site_logo
-            ? `${config.settings.frontendUrl}/en/@@images/${site.site_logo.uuid}.${last(site.site_logo.filename.split('.'))}`
+            ? `${getRootUrl(req)}/@@images/${site.site_logo.uuid}.${last(site.site_logo.filename.split('.'))}`
             : null,
           'plone.site_title': site?.site_title,
           'plone.available_languages': language?.available_languages,
