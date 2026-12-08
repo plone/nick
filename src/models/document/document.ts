@@ -2048,7 +2048,8 @@ export class Document extends Model {
             {},
             trx,
           );
-          if (isObject(target.json.image)) {
+          // The target may be gone
+          if (target && isObject(target.json.image)) {
             image_scales[field] = [
               { ...addDownload(target.json.image), base_path: target.path },
             ];

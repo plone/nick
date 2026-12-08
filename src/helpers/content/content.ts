@@ -397,6 +397,109 @@ function getBlockTarget(
 }
 
 /**
+ * Get the image data of a target in the catalog, its `image_field` and
+ * `image_scales`, like the summaries of plone.restapi.
+ * @method targetImage
+ * @param {Object} target Target in the catalog.
+ * @param {boolean} basePath Add the path of the target as `base_path` to the
+ * scales which don't have one, so their relative `download` resolves without
+ * knowing the target.
+ * @returns {Object} Image data of the target.
+ */
+function targetImage(
+  target: any,
+  basePath: boolean = false,
+): { image_field: string; image_scales: any } {
+  return {
+    image_field: target.image_field,
+    image_scales:
+      basePath && isObject(target.image_scales)
+        ? Object.fromEntries(
+            Object.entries(target.image_scales).map(([field, scales]) => [
+              field,
+              Array.isArray(scales)
+                ? scales.map((scale: any) =>
+                    isObject(scale)
+                      ? { base_path: target.path, ...scale }
+                      : scale,
+                  )
+                : scales,
+            ]),
+          )
+        : target.image_scales,
+  };
+}
+
+/**
+ * Handle the references of relation fields, add the summary of their targets
+ * when the content is read, like the relation serializers of plone.restapi:
+ * the `@type`, `description`, `review_state`, `image_field` and
+ * `image_scales` of the target, the scales with a `base_path`. The items of
+ * `Relation Choice` and `Relation List` fields keep their form, a relation
+ * choice stays a list of one item, and keep their data when the target is
+ * gone or the user can't view it. The targets of all fields are fetched in
+ * one query.
+ * @method handleRelationReferences
+ * @param {Json} json Current json object.
+ * @param {Schema} schema Schema object of the type of the content.
+ * @param {Knex.Transaction} trx Transaction object.
+ * @param {Request} req Request object.
+ * @returns {Json} Json with the summaries of the targets.
+ */
+export async function handleRelationReferences(
+  json: Json,
+  schema: Schema,
+  trx: Knex.Transaction,
+  req: Request,
+): Promise<Json> {
+  const fields = [
+    ...getFactoryFields(schema, 'Relation Choice'),
+    ...getFactoryFields(schema, 'Relation List'),
+  ].filter((field) => Array.isArray(json[field]));
+  const hasUid = (item: any): boolean =>
+    isObject(item) && typeof (item as any).UID === 'string';
+  const uids = [
+    ...new Set(
+      fields.flatMap((field) =>
+        json[field].filter(hasUid).map((item: any) => item.UID),
+      ),
+    ),
+  ];
+  if (uids.length === 0) {
+    return json;
+  }
+
+  // Fetch the targets the user can view
+  const Catalog = models.get('Catalog');
+  const targets = await Catalog.fetchAllRestricted(
+    { _UID: ['=', uids], _deleted: false },
+    {},
+    trx,
+    req,
+  );
+  const byUid = new Map<string, any>(
+    targets.map((target: any) => [target.UID, target]),
+  );
+
+  const output = { ...json };
+  fields.forEach((field) => {
+    output[field] = json[field].map((item: any) => {
+      const target = hasUid(item) ? byUid.get(item.UID) : undefined;
+      return target
+        ? {
+            ...item,
+            '@type': target.portal_type,
+            description: target.Description || '',
+            review_state: target.review_state,
+            ...targetImage(target, true),
+          }
+        : item;
+    });
+  });
+  return output;
+}
+
+/**
  * Handle block references, refresh the image data of the targets of blocks
  * when the content is read, like the block serializers of plone.restapi, so
  * stale image scales, like those of content copied from another site, never
@@ -434,11 +537,7 @@ export async function handleBlockReferences(
       trx,
     );
     if (target) {
-      return {
-        ...data,
-        image_field: target.image_field,
-        image_scales: target.image_scales,
-      };
+      return { ...data, ...targetImage(target) };
     }
     // The target is gone, only drop the scales which can't resolve
     const { image_scales: _stale, ...rest } = data;

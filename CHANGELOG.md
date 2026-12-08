@@ -2,6 +2,14 @@
 
 ## 3.1.3 (unreleased)
 
+### Feature
+
+- Add the summary of their target to the items of relation fields (`Relation Choice` and `Relation List`, like `preview_image_link` and `relatedItems`) when content is read, like the relation serializers of plone.restapi: the `@type`, `description`, `review_state`, `image_field` and `image_scales` of the target, the scales with a `base_path`, so frontends can show the image of a `preview_image_link`, like the `og:image` of Plone Aurora, without another request. A relation choice stays a list of one item, and an item whose target is gone, or which the user can't view, keeps its data @sneridagh
+
+### Bugfix
+
+- Index content whose `Relation Choice` refers to a target which no longer exists, instead of failing with a 500 @sneridagh
+
 ## 3.1.2 (2026-12-08)
 
 ### Feature
