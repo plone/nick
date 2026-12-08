@@ -190,6 +190,24 @@ describe('schema', () => {
           },
         },
         data: { title: 'Data', type: 'object' },
+        allow_discussion: {
+          title: 'Allow discussion',
+          type: 'string',
+          factory: 'Choice',
+          choices: [
+            ['True', 'Yes'],
+            ['False', 'No'],
+          ],
+        },
+        enabled: { title: 'Enabled', type: 'string', enum: ['True', 'False'] },
+        answer: {
+          title: 'Answer',
+          type: 'string',
+          choices: [
+            ['True', 'Yes'],
+            ['Maybe', 'Maybe'],
+          ],
+        },
       },
     };
 
@@ -225,6 +243,27 @@ describe('schema', () => {
         data: { token: 'x', title: 'X' },
       };
       expect(normalizeFields(data, schema)).toStrictEqual(data);
+    });
+
+    it('stores a choice between True and False as a boolean', () => {
+      expect(
+        normalizeFields({ allow_discussion: 'True', enabled: 'False' }, schema),
+      ).toStrictEqual({ allow_discussion: true, enabled: false });
+      expect(
+        normalizeFields(
+          { allow_discussion: { token: 'False', title: 'No' } },
+          schema,
+        ),
+      ).toStrictEqual({ allow_discussion: false });
+      expect(
+        normalizeFields({ allow_discussion: true, enabled: null }, schema),
+      ).toStrictEqual({ allow_discussion: true, enabled: null });
+    });
+
+    it('keeps the tokens of other choices with True', () => {
+      expect(normalizeFields({ answer: 'True' }, schema)).toStrictEqual({
+        answer: 'True',
+      });
     });
   });
 });
