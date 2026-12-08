@@ -2,6 +2,10 @@
 
 ## 3.1.3 (unreleased)
 
+### Bugfix
+
+- Return `plone.site_logo` of `@site` on the url of the request, like the other urls, instead of `frontendUrl` with a hard-coded `/en/`, which gave a broken logo on sites without language folders and behind a frontend on another host @sneridagh
+
 ## 3.1.2 (2026-12-08)
 
 ### Feature
