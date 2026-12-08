@@ -2,8 +2,13 @@
 
 ## 3.1.3 (unreleased)
 
+### Feature
+
+- Add the `seo` behavior, with search engine optimization fields (`seo_title`, `seo_description`, `seo_noindex`, `seo_canonical_url`, `opengraph_title`, `opengraph_description` and `opengraph_image`), so Plone frontends show them in the SEO fieldset and use them for the meta tags. It is enabled on Page, Event and Site and items with `seo_noindex` are sent with an `X-Robots-Tag: noindex` header. Run `pnpm seed:upgrade` (upgrade 1023) @sneridagh
+
 ### Bugfix
 
+- Copy items whose type has a file or image field which is not set, like the `opengraph_image` of the `seo` behavior, instead of failing with a 500 @sneridagh
 - Return `plone.site_logo` of `@site` on the url of the request, like the other urls, instead of `frontendUrl` with a hard-coded `/en/`, which gave a broken logo on sites without language folders and behind a frontend on another host @sneridagh
 - Store a choice field whose choices are `True` and `False`, like `allow_discussion`, as a boolean, the value of its terms in Plone, so it reads back as `true` or `false` like plone.restapi instead of the string `"True"`. The token, the term or a boolean are accepted. #147 @sneridagh
 

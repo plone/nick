@@ -122,6 +122,12 @@ msgctxt "Profiles|Core|Behaviors|Dates"
 msgid "Adds effective and expiration dates."
 msgstr "Προσθέτει ημερομηνίες έναρξης ισχύος και λήξης."
 
+#. Default: "Adds fields for search engine optimization."
+#: src/profiles/core/behaviors/seo.json:4
+msgctxt "Profiles|Core|Behaviors|Seo"
+msgid "Adds fields for search engine optimization."
+msgstr ""
+
 #. Default: "Adds keywords and language fields."
 #: src/profiles/core/behaviors/categorization.json:4
 msgctxt "Profiles|Core|Behaviors|Categorization"
@@ -503,6 +509,12 @@ msgctxt "Profiles|Core|Workflows"
 msgid "Can only be seen and edited by the owner."
 msgstr "Μπορεί να προβληθεί και να επεξεργαστεί μόνο από τον κάτοχο."
 
+#. Default: "Canonical URL"
+#: src/profiles/core/behaviors/seo.json:67
+msgctxt "Profiles|Core|Behaviors|Seo"
+msgid "Canonical URL"
+msgstr ""
+
 #. Default: "Categorization"
 #: src/profiles/core/behaviors/categorization.json:3
 #: src/profiles/core/behaviors/categorization.json:10
@@ -828,6 +840,7 @@ msgstr ""
 #: src/routes/content_types/content_types.ts:93
 #: src/profiles/ai/controlpanels/ai.json:33
 #: src/profiles/core/behaviors/basic.json:16
+#: src/profiles/core/behaviors/seo.json:49
 #: src/profiles/core/catalog.json:233
 msgctxt "Models|Type"
 msgid "Description"
@@ -1384,8 +1397,8 @@ msgid "Information about rights held in and over this item."
 msgstr "Πληροφορίες σχετικά με τα δικαιώματα που κατέχονται σε και πάνω σε αυτό το αντικείμενο."
 
 #. Default: "Internal server error"
-#: src/app.ts:278
-#: src/app.ts:298
+#: src/app.ts:284
+#: src/app.ts:304
 msgctxt "App"
 msgid "Internal server error"
 msgstr "Εσωτερικό σφάλμα διακομιστή"
@@ -1914,6 +1927,12 @@ msgctxt "Profiles|Core|Catalog"
 msgid "No"
 msgstr "Όχι"
 
+#. Default: "No Index"
+#: src/profiles/core/behaviors/seo.json:61
+msgctxt "Profiles|Core|Behaviors|Seo"
+msgid "No Index"
+msgstr ""
+
 #. Default: "No JSON object could be decoded"
 #: src/helpers/multipart/multipart.ts:94
 msgctxt "Helpers|Multipart"
@@ -2084,11 +2103,59 @@ msgctxt "Profiles|Core|Types|Event"
 msgid "Open End"
 msgstr ""
 
+#. Default: "Open Graph Description"
+#: src/profiles/core/behaviors/seo.json:80
+msgctxt "Profiles|Core|Behaviors|Seo"
+msgid "Open Graph Description"
+msgstr ""
+
+#. Default: "Open Graph Image"
+#: src/profiles/core/behaviors/seo.json:86
+msgctxt "Profiles|Core|Behaviors|Seo"
+msgid "Open Graph Image"
+msgstr ""
+
+#. Default: "Open Graph Title"
+#: src/profiles/core/behaviors/seo.json:74
+msgctxt "Profiles|Core|Behaviors|Seo"
+msgid "Open Graph Title"
+msgstr ""
+
 #. Default: "Order in folder"
 #: src/profiles/core/catalog.json:56
 msgctxt "Profiles|Core|Catalog"
 msgid "Order in folder"
 msgstr "Σειρά στο φάκελο"
+
+#. Default: "Override the Open Graph description, that Facebook and Twitter use. When empty the default description will be used. Use maximum 155 characters."
+#: src/profiles/core/behaviors/seo.json:78
+msgctxt "Profiles|Core|Behaviors|Seo"
+msgid "Override the Open Graph description, that Facebook and Twitter use. When empty the default description will be used. Use maximum 155 characters."
+msgstr ""
+
+#. Default: "Override the Open Graph image, that Facebook and Twitter use. When empty the preview image or the lead image will be used. Recommended image ratio is 1.91:1 and 1200 x 630px."
+#: src/profiles/core/behaviors/seo.json:84
+msgctxt "Profiles|Core|Behaviors|Seo"
+msgid "Override the Open Graph image, that Facebook and Twitter use. When empty the preview image or the lead image will be used. Recommended image ratio is 1.91:1 and 1200 x 630px."
+msgstr ""
+
+#. Default: "Override the Open Graph title, that Facebook and Twitter use. When empty the default title will be used. Use maximum 60 characters."
+#: src/profiles/core/behaviors/seo.json:72
+msgctxt "Profiles|Core|Behaviors|Seo"
+msgid "Override the Open Graph title, that Facebook and Twitter use. When empty the default title will be used. Use maximum 60 characters."
+msgstr ""
+
+#. Default: "Override the meta description. When empty the default description will be used. Use maximum 155 characters."
+#: src/profiles/core/behaviors/seo.json:47
+msgctxt "Profiles|Core|Behaviors|Seo"
+msgid "Override the meta description. When empty the default description will be used. Use maximum 155 characters."
+msgstr ""
+
+#. Default: "Override the meta title. When empty the default title will be used. Use maximum 55 characters."
+#: src/profiles/core/behaviors/seo.json:35
+msgctxt "Profiles|Core|Behaviors|Seo"
+msgid "Override the meta title. When empty the default title will be used. Use maximum 55 characters."
+msgstr ""
 
 #. Default: "Owner"
 #: src/profiles/core/roles.json:22
@@ -2247,6 +2314,12 @@ msgstr ""
 msgctxt "Profiles|Core|Actions"
 msgid "Preferences"
 msgstr "Προτιμήσεις"
+
+#. Default: "Prevents a page from appearing in search engines"
+#: src/profiles/core/behaviors/seo.json:59
+msgctxt "Profiles|Core|Behaviors|Seo"
+msgid "Prevents a page from appearing in search engines"
+msgstr ""
 
 #. Default: "Preview Image Link"
 #: src/profiles/core/behaviors/preview_image_link.json:3
@@ -2547,6 +2620,13 @@ msgctxt "Profiles|Core|Actions"
 msgid "Rules"
 msgstr "Κανόνες"
 
+#. Default: "SEO"
+#: src/profiles/core/behaviors/seo.json:3
+#: src/profiles/core/behaviors/seo.json:19
+msgctxt "Profiles|Core|Behaviors|Seo"
+msgid "SEO"
+msgstr ""
+
 #. Default: "SMTP port"
 #: src/profiles/core/controlpanels/mail.json:62
 #: src/profiles/core/upgrades/1019/controlpanels/mail.json:62
@@ -2571,6 +2651,12 @@ msgstr ""
 #: src/vocabularies/weekdays/weekdays.ts:27
 msgctxt "Vocabularies|Weekdays"
 msgid "Saturday"
+msgstr ""
+
+#. Default: "Search Result Preview"
+#: src/profiles/core/behaviors/seo.json:25
+msgctxt "Profiles|Core|Behaviors|Seo"
+msgid "Search Result Preview"
 msgstr ""
 
 #. Default: "Searchable text"
@@ -2882,6 +2968,12 @@ msgctxt "Routes|Recyclebin"
 msgid "Target path not found."
 msgstr ""
 
+#. Default: "Tells the search engine to choose this URL as the canonical version and crawl that."
+#: src/profiles/core/behaviors/seo.json:65
+msgctxt "Profiles|Core|Behaviors|Seo"
+msgid "Tells the search engine to choose this URL as the canonical version and crawl that."
+msgstr ""
+
 #. Default: "Tenant ID"
 #: src/profiles/core/controlpanels/mail.json:88
 #: src/profiles/core/upgrades/1019/controlpanels/mail.json:88
@@ -3063,7 +3155,7 @@ msgid "The group name you entered already exists."
 msgstr ""
 
 #. Default: "The id is already in use in this folder."
-#: src/app.ts:286
+#: src/app.ts:292
 msgctxt "App"
 msgid "The id is already in use in this folder."
 msgstr ""
@@ -3156,7 +3248,7 @@ msgid "The port of your local SMTP (outgoing email) server. Usually '25'."
 msgstr "Η θύρα του τοπικού διακομιστή SMTP (εξερχόμενα email). Συνήθως '25'."
 
 #. Default: "The request body is not valid JSON."
-#: src/app.ts:316
+#: src/app.ts:322
 msgctxt "App"
 msgid "The request body is not valid JSON."
 msgstr ""
@@ -3325,6 +3417,7 @@ msgstr "Συμβουλή: μπορείτε να χρησιμοποιήσετε *
 #: src/routes/content_types/content_types.ts:86
 #: src/profiles/ai/controlpanels/ai.json:29
 #: src/profiles/core/behaviors/basic.json:24
+#: src/profiles/core/behaviors/seo.json:37
 #: src/profiles/core/catalog.json:271
 msgctxt "Routes|Content types"
 msgid "Title"
@@ -3348,8 +3441,8 @@ msgid "Today"
 msgstr "Σήμερα"
 
 #. Default: "Transaction error."
-#: src/app.ts:182
-#: src/app.ts:199
+#: src/app.ts:183
+#: src/app.ts:200
 #: src/client.ts:93
 msgctxt "App"
 msgid "Transaction error."

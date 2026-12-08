@@ -1246,6 +1246,10 @@ export class Document extends Model {
     // Copy files
     const copyFiles = async () =>
       await mapAsync(fileFields, async (field: string) => {
+        // Skip fields which are not set
+        if (!json[field]?.uuid) {
+          return;
+        }
         if (json[field].uuid in fileUuid) {
           json[field].uuid = fileUuid[json[field].uuid];
         } else {
@@ -1260,6 +1264,10 @@ export class Document extends Model {
     // Copy images
     const copyImages = async () =>
       await mapAsync(imageFields, async (field: string) => {
+        // Skip fields which are not set
+        if (!json[field]?.uuid) {
+          return;
+        }
         if (json[field].uuid in fileUuid) {
           json[field].uuid = fileUuid[json[field].uuid];
         } else {
