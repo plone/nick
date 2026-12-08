@@ -23,6 +23,7 @@ import {
   fetchParentSummary,
   getComponents,
   handleBlockReferences,
+  handleRelationReferences,
   handleBlocks,
   handleFiles,
   handleImages,
@@ -461,9 +462,14 @@ export default [
       return {
         json: await handleBlockReferences(
           {
-            ...(await req.document.toJson(
+            ...(await handleRelationReferences(
+              await req.document.toJson(
+                req,
+                await getComponents(req, trx, expandable(req.query?.expand)),
+              ),
+              req.document._type._schema,
+              trx,
               req,
-              await getComponents(req, trx, expandable(req.query?.expand)),
             )),
             version,
           },
@@ -817,9 +823,14 @@ export default [
         req.query?.fullobjects,
       );
 
-      const json: any = await req.document.toJson(
+      const json: any = await handleRelationReferences(
+        await req.document.toJson(
+          req,
+          await getComponents(req, trx, expandable(req.query?.expand)),
+        ),
+        req.document._type._schema,
+        trx,
         req,
-        await getComponents(req, trx, expandable(req.query?.expand)),
       );
       const links = getBatching(
         getUrl(req),

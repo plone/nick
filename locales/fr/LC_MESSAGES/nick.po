@@ -542,7 +542,7 @@ msgid "Client secret"
 msgstr ""
 
 #. Default: "Client/server ordering mismatch."
-#: src/routes/content/content.ts:1158
+#: src/routes/content/content.ts:1169
 msgctxt "Routes|Content"
 msgid "Client/server ordering mismatch."
 msgstr ""
@@ -891,9 +891,9 @@ msgid "Document copied"
 msgstr ""
 
 #. Default: "Document locked"
-#: src/routes/content/content.ts:281
-#: src/routes/content/content.ts:1224
-#: src/routes/content/content.ts:1395
+#: src/routes/content/content.ts:282
+#: src/routes/content/content.ts:1235
+#: src/routes/content/content.ts:1406
 #: src/routes/history/history.ts:84
 #: src/routes/workflow/workflow.ts:121
 msgctxt "Routes|Content"
@@ -1404,7 +1404,7 @@ msgid "Internal server error"
 msgstr "Erreur interne du serveur"
 
 #. Default: "Invalid '@type' parameter. No content type with the name “{type}” found."
-#: src/routes/content/content.ts:889
+#: src/routes/content/content.ts:900
 msgctxt "Routes|Content"
 msgid "Invalid '@type' parameter. No content type with the name “{type}” found."
 msgstr ""
@@ -2012,8 +2012,8 @@ msgstr ""
 
 #. Default: "Not found."
 #: src/routes/addons/addons.ts:59
-#: src/routes/content/content.ts:226
-#: src/routes/content/content.ts:554
+#: src/routes/content/content.ts:227
+#: src/routes/content/content.ts:560
 #: src/routes/content_types/content_types.ts:265
 #: src/routes/controlpanels/controlpanels.ts:168
 #: src/routes/controlpanels/controlpanels.ts:407
@@ -2080,7 +2080,7 @@ msgid "Object is of wrong type."
 msgstr ""
 
 #. Default: "Object “{id}” is locked."
-#: src/routes/content/content.ts:1392
+#: src/routes/content/content.ts:1403
 msgctxt "Routes|Content"
 msgid "Object “{id}” is locked."
 msgstr ""
@@ -2366,7 +2366,7 @@ msgid "Prompts"
 msgstr "Prompts"
 
 #. Default: "Property '@type' is required."
-#: src/routes/content/content.ts:873
+#: src/routes/content/content.ts:884
 msgctxt "Routes|Content"
 msgid "Property '@type' is required."
 msgstr ""
@@ -2534,7 +2534,7 @@ msgstr ""
 
 #. Default: "Required input is missing."
 #: src/helpers/schema/schema.ts:179
-#: src/routes/content/content.ts:903
+#: src/routes/content/content.ts:914
 #: src/routes/content_types/content_types.ts:390
 #: src/routes/content_types/content_types.ts:715
 #: src/routes/controlpanels/controlpanels.ts:350
@@ -2543,8 +2543,8 @@ msgid "Required input is missing."
 msgstr ""
 
 #. Default: "Resource is locked."
-#: src/routes/content/content.ts:280
-#: src/routes/content/content.ts:1223
+#: src/routes/content/content.ts:281
+#: src/routes/content/content.ts:1234
 #: src/routes/workflow/workflow.ts:120
 msgctxt "Routes|Content"
 msgid "Resource is locked."
@@ -3105,7 +3105,7 @@ msgid "The date an item was created"
 msgstr "La date de création d'un élément"
 
 #. Default: "The delta has to be top, bottom or an integer."
-#: src/routes/content/content.ts:1186
+#: src/routes/content/content.ts:1197
 msgctxt "Routes|Content"
 msgid "The delta has to be top, bottom or an integer."
 msgstr ""
@@ -3161,20 +3161,20 @@ msgid "The id is already in use in this folder."
 msgstr ""
 
 #. Default: "The id “{id}” is invalid - it is already in use."
-#: src/routes/content/content.ts:931
+#: src/routes/content/content.ts:942
 msgctxt "Routes|Content"
 msgid "The id “{id}” is invalid - it is already in use."
 msgstr ""
 
 #. Default: "The id “{id}” is invalid."
-#: src/routes/content/content.ts:920
-#: src/routes/content/content.ts:1242
+#: src/routes/content/content.ts:931
+#: src/routes/content/content.ts:1253
 msgctxt "Routes|Content"
 msgid "The id “{id}” is invalid."
 msgstr ""
 
 #. Default: "The item “{id}” is not found."
-#: src/routes/content/content.ts:1174
+#: src/routes/content/content.ts:1185
 msgctxt "Routes|Content"
 msgid "The item “{id}” is not found."
 msgstr ""
@@ -3314,13 +3314,13 @@ msgid "The user viewing the querystring results"
 msgstr "L'utilisateur consultant les résultats de la requête"
 
 #. Default: "The uuid is already in use."
-#: src/routes/content/content.ts:966
+#: src/routes/content/content.ts:977
 msgctxt "Routes|Content"
 msgid "The uuid is already in use."
 msgstr ""
 
 #. Default: "The uuid is invalid."
-#: src/routes/content/content.ts:961
+#: src/routes/content/content.ts:972
 msgctxt "Routes|Content"
 msgid "The uuid is invalid."
 msgstr ""
@@ -3660,8 +3660,8 @@ msgid "Version item with comment {comment}"
 msgstr ""
 
 #. Default: "Version not found."
-#: src/routes/content/content.ts:449
-#: src/routes/content/content.ts:457
+#: src/routes/content/content.ts:450
+#: src/routes/content/content.ts:458
 #: src/routes/history/history.ts:104
 msgctxt "Routes|Content"
 msgid "Version not found."
@@ -3866,7 +3866,7 @@ msgstr ""
 #: src/helpers/handler/handler.ts:120
 #: src/routes/aliases/aliases.ts:43
 #: src/routes/comments/comments.ts:54
-#: src/routes/content/content.ts:270
+#: src/routes/content/content.ts:271
 #: src/routes/history/history.ts:59
 #: src/routes/jobs/jobs.ts:39
 #: src/routes/jobs/jobs.ts:79
@@ -3884,7 +3884,7 @@ msgid "You are not authorized to access this resource."
 msgstr ""
 
 #. Default: "You are not authorized to set the uuid."
-#: src/routes/content/content.ts:952
+#: src/routes/content/content.ts:963
 msgctxt "Routes|Content"
 msgid "You are not authorized to set the uuid."
 msgstr ""
