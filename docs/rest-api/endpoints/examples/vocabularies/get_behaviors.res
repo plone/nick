@@ -53,6 +53,10 @@ Content-Type: application/json
       "token": "preview_image_link"
     },
     {
+      "title": "SEO",
+      "token": "seo"
+    },
+    {
       "title": "Short name",
       "token": "short_name"
     },
@@ -61,5 +65,5 @@ Content-Type: application/json
       "token": "versioning"
     }
   ],
-  "items_total": 14
+  "items_total": 15
 }

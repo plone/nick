@@ -1301,4 +1301,38 @@ describe('Language', () => {
     });
     expect(other.body.language.token).toBe('en');
   });
+
+  it('should store the seo fields and send X-Robots-Tag for noindex', async () => {
+    const page = await add('/', {
+      '@type': 'Page',
+      uuid: '7d1e0c2a-5b3f-4c6d-8e9f-0a1b2c3d4e04',
+      id: 'seo-page',
+      title: 'SEO page',
+      seo_title: 'SEO page for search engines',
+      seo_canonical_url: 'https://example.com/seo-page',
+    });
+    expect(page.body.seo_title).toBe('SEO page for search engines');
+    expect(page.body.seo_canonical_url).toBe('https://example.com/seo-page');
+
+    const get = () =>
+      request(app)
+        .get('/seo-page')
+        .set('Accept', 'application/json')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(200);
+
+    let res = await get();
+    expect(res.headers['x-robots-tag']).toBeUndefined();
+
+    await request(app)
+      .patch('/seo-page')
+      .set('Accept', 'application/json')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ seo_noindex: true })
+      .expect(204);
+
+    res = await get();
+    expect(res.headers['x-robots-tag']).toBe('noindex');
+    expect(res.body.seo_noindex).toBe(true);
+  });
 });

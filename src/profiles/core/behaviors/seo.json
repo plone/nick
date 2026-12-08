@@ -1,0 +1,92 @@
+{
+  "id": "seo",
+  "title:i18n": "SEO",
+  "description:i18n": "Adds fields for search engine optimization, like kitconcept.seo.",
+  "schema": {
+    "fieldsets": [
+      {
+        "fields": [
+          "seo_title",
+          "seo_description",
+          "google_preview",
+          "seo_noindex",
+          "seo_canonical_url",
+          "opengraph_title",
+          "opengraph_description",
+          "opengraph_image"
+        ],
+        "id": "seo",
+        "title:i18n": "SEO"
+      }
+    ],
+    "properties": {
+      "google_preview": {
+        "factory": "Text",
+        "title:i18n": "Search Result Preview",
+        "type": "string",
+        "widget": "textarea",
+        "widgetOptions": {
+          "frontendOptions": {
+            "widget": "googleSearchPreviewWidget"
+          }
+        }
+      },
+      "seo_title": {
+        "description:i18n": "Override the meta title. When empty the default title will be used. Use maximum 55 characters.",
+        "factory": "Text line (String)",
+        "title:i18n": "Title",
+        "type": "string",
+        "widgetOptions": {
+          "frontendOptions": {
+            "widget": "softTextWidget",
+            "widgetProps": { "softMaxLength": "55" }
+          }
+        }
+      },
+      "seo_description": {
+        "description:i18n": "Override the meta description. When empty the default description will be used. Use maximum 155 characters.",
+        "factory": "Text line (String)",
+        "title:i18n": "Description",
+        "type": "string",
+        "widgetOptions": {
+          "frontendOptions": {
+            "widget": "softTextareaWidget",
+            "widgetProps": { "softMaxLength": "155" }
+          }
+        }
+      },
+      "seo_noindex": {
+        "description:i18n": "Prevents a page from appearing in search engines",
+        "factory": "Yes/No",
+        "title:i18n": "No Index",
+        "type": "boolean"
+      },
+      "seo_canonical_url": {
+        "description:i18n": "Tells the search engine to choose this URL as the canonical version and crawl that.",
+        "factory": "URL",
+        "title:i18n": "Canonical URL",
+        "type": "string",
+        "widget": "url"
+      },
+      "opengraph_title": {
+        "description:i18n": "Override the Open Graph title, that Facebook and Twitter use. When empty the default title will be used. Use maximum 60 characters.",
+        "factory": "Text line (String)",
+        "title:i18n": "Open Graph Title",
+        "type": "string"
+      },
+      "opengraph_description": {
+        "description:i18n": "Override the Open Graph description, that Facebook and Twitter use. When empty the default description will be used. Use maximum 155 characters.",
+        "factory": "Text line (String)",
+        "title:i18n": "Open Graph Description",
+        "type": "string"
+      },
+      "opengraph_image": {
+        "description:i18n": "Override the Open Graph image, that Facebook and Twitter use. When empty the default lead image will be used. Recommended image ratio is 1.91:1 and 1200 x 630px.",
+        "factory": "Image",
+        "title:i18n": "Open Graph Image",
+        "type": "object",
+        "widget": "file"
+      }
+    }
+  }
+}

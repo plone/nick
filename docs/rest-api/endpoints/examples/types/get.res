@@ -39,6 +39,21 @@ Content-Type: application/json+schema
       "id": "settings",
       "title": "Settings",
       "fields": ["id", "exclude_from_nav"]
+    },
+    {
+      "behavior": "seo",
+      "id": "seo",
+      "title": "SEO",
+      "fields": [
+        "seo_title",
+        "seo_description",
+        "google_preview",
+        "seo_noindex",
+        "seo_canonical_url",
+        "opengraph_title",
+        "opengraph_description",
+        "opengraph_image"
+      ]
     }
   ],
   "layouts": [],
@@ -171,6 +186,86 @@ Content-Type: application/json+schema
         "items": []
       },
       "description": "The JSON representation of the object blocks layout. Must be a JSON array."
+    },
+    "google_preview": {
+      "behavior": "seo",
+      "factory": "Text",
+      "title": "Search Result Preview",
+      "type": "string",
+      "widget": "textarea",
+      "widgetOptions": {
+        "frontendOptions": {
+          "widget": "googleSearchPreviewWidget"
+        }
+      },
+      "description": ""
+    },
+    "seo_title": {
+      "behavior": "seo",
+      "description": "Override the meta title. When empty the default title will be used. Use maximum 55 characters.",
+      "factory": "Text line (String)",
+      "title": "Title",
+      "type": "string",
+      "widgetOptions": {
+        "frontendOptions": {
+          "widget": "softTextWidget",
+          "widgetProps": {
+            "softMaxLength": "55"
+          }
+        }
+      }
+    },
+    "seo_description": {
+      "behavior": "seo",
+      "description": "Override the meta description. When empty the default description will be used. Use maximum 155 characters.",
+      "factory": "Text line (String)",
+      "title": "Description",
+      "type": "string",
+      "widgetOptions": {
+        "frontendOptions": {
+          "widget": "softTextareaWidget",
+          "widgetProps": {
+            "softMaxLength": "155"
+          }
+        }
+      }
+    },
+    "seo_noindex": {
+      "behavior": "seo",
+      "description": "Prevents a page from appearing in search engines",
+      "factory": "Yes/No",
+      "title": "No Index",
+      "type": "boolean"
+    },
+    "seo_canonical_url": {
+      "behavior": "seo",
+      "description": "Tells the search engine to choose this URL as the canonical version and crawl that.",
+      "factory": "URL",
+      "title": "Canonical URL",
+      "type": "string",
+      "widget": "url"
+    },
+    "opengraph_title": {
+      "behavior": "seo",
+      "description": "Override the Open Graph title, that Facebook and Twitter use. When empty the default title will be used. Use maximum 60 characters.",
+      "factory": "Text line (String)",
+      "title": "Open Graph Title",
+      "type": "string"
+    },
+    "opengraph_description": {
+      "behavior": "seo",
+      "description": "Override the Open Graph description, that Facebook and Twitter use. When empty the default description will be used. Use maximum 155 characters.",
+      "factory": "Text line (String)",
+      "title": "Open Graph Description",
+      "type": "string"
+    },
+    "opengraph_image": {
+      "behavior": "seo",
+      "description": "Override the Open Graph image, that Facebook and Twitter use. When empty the default lead image will be used. Recommended image ratio is 1.91:1 and 1200 x 630px.",
+      "factory": "Image",
+      "title": "Open Graph Image",
+      "type": "object",
+      "widget": "file"
     }
   },
   "title": "Page",

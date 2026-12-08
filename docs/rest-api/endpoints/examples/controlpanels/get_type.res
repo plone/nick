@@ -27,6 +27,7 @@ Content-Type: application/json
           "exclude_from_nav",
           "ownership",
           "preview_image_link",
+          "seo",
           "short_name",
           "versioning"
         ],
@@ -119,6 +120,12 @@ Content-Type: application/json
         "title": "Preview Image Link",
         "type": "boolean"
       },
+      "seo": {
+        "description": "Adds fields for search engine optimization, like kitconcept.seo.",
+        "factory": "Yes/No",
+        "title": "SEO",
+        "type": "boolean"
+      },
       "short_name": {
         "description": "Gives the ability to rename an item from its edit form.",
         "factory": "Yes/No",
@@ -150,6 +157,7 @@ Content-Type: application/json
     "exclude_from_nav": true,
     "ownership": false,
     "preview_image_link": false,
+    "seo": true,
     "short_name": true,
     "versioning": true
   }

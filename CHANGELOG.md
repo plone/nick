@@ -2,6 +2,14 @@
 
 ## 3.1.3 (unreleased)
 
+### Feature
+
+- Add the `seo` behavior, with the fields of kitconcept.seo (`seo_title`, `seo_description`, `seo_noindex`, `seo_canonical_url`, `opengraph_title`, `opengraph_description` and `opengraph_image`), so Plone frontends show them in the SEO fieldset and use them for the meta tags. It is enabled on Page, Event and Site, items with `seo_noindex` are sent with an `X-Robots-Tag: noindex` header, and the export maps the `kitconcept.seo` behavior to it. Run `pnpm seed:upgrade` (upgrade 1023) @sneridagh
+
+### Bugfix
+
+- Copy items whose type has a file or image field which is not set, like the `opengraph_image` of the `seo` behavior, instead of failing with a 500 @sneridagh
+
 ## 3.1.2 (2026-12-08)
 
 ### Feature

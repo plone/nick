@@ -1,0 +1,7 @@
+{
+  "id": "@plone/nick:core",
+  "title": "Nick Core",
+  "description": "Core functionality of Nick",
+  "version": 1023,
+  "upgrade": "Add the seo behavior and enable it on Page, Event and Site."
+}

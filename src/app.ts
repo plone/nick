@@ -28,6 +28,7 @@ import { log } from './helpers/log/log';
 import { initProfiles } from './helpers/profiles/profiles';
 import { parseQuerystring } from './helpers/querystring/querystring';
 import { getRootUrl } from './helpers/url/url';
+import { isNoindex } from './helpers/seo/seo';
 import { regExpEscape } from './helpers/utils/utils';
 import models from './models';
 import routes from './routes';
@@ -203,6 +204,12 @@ routes.routes.map((route: Route) => {
             // Add headers if specified
             if (view && view.headers) {
               res.set(view.headers);
+            }
+
+            // Ask search engines not to index items with `seo_noindex` set,
+            // like kitconcept.seo
+            if (isNoindex(req.document, req.type)) {
+              res.set('X-Robots-Tag', 'noindex');
             }
 
             // Add caching
