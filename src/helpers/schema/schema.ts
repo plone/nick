@@ -231,11 +231,33 @@ function isChoice(property: Property | undefined): boolean {
 }
 
 /**
+ * Check if a property is a choice between booleans: its choices are the
+ * tokens `True` and `False`, like the `allow_discussion` field of Plone,
+ * whose terms have the values `True` and `False`.
+ * @method isBooleanChoice
+ * @param {Property} property Property to check.
+ * @returns {boolean} True if the property is a choice between booleans.
+ */
+function isBooleanChoice(property: Property | undefined): boolean {
+  const tokens: any[] | undefined = Array.isArray(property?.choices)
+    ? property.choices.map((choice: any) =>
+        Array.isArray(choice) ? choice[0] : choice,
+      )
+    : property?.enum;
+  return (
+    Array.isArray(tokens) &&
+    tokens.length > 0 &&
+    tokens.every((token) => token === 'True' || token === 'False')
+  );
+}
+
+/**
  * Normalize field values: strings are normalized to the NFC unicode form, as
  * Plone does for text fields, and the terms (`{ token, title }`) of fields
  * with a vocabulary, or of the items of lists with a vocabulary, are stored
  * by their token, like plone.restapi, so a client can send back what it
- * read.
+ * read. A choice between the tokens `True` and `False` is stored as a
+ * boolean, the value of the term in Plone, so it reads back as a boolean.
  * @method normalizeFields
  * @param {Object} data Field values.
  * @param {Schema} schema Schema object.
@@ -248,6 +270,10 @@ export function normalizeFields(
   const properties: Record<string, Property> = schema.properties || {};
   return mapValues(data, (value: any, field: string) => {
     const property = properties[field];
+    if (isBooleanChoice(property)) {
+      const token = termToken(value);
+      return token === 'True' ? true : token === 'False' ? false : token;
+    }
     if (typeof value === 'string' && property?.type === 'string') {
       return value.normalize('NFC');
     }
