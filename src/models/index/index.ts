@@ -54,6 +54,7 @@ export class Index extends Model {
     | 'date'
     | 'string[]'
     | 'uuid[]'
+    | 'jsonb'
     | 'text';
 
   /**

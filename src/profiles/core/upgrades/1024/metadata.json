@@ -1,0 +1,7 @@
+{
+  "id": "@plone/nick:core",
+  "title": "Nick Core",
+  "description": "Core functionality of Nick",
+  "version": 1024,
+  "upgrade": "Replace the is referencing catalog index by a relations index with the field of each relation, and index Relation Choice fields."
+}

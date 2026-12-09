@@ -321,9 +321,9 @@
       "enabled": false
     },
     {
-      "name": "isReferencing",
-      "type": "uuid[]",
-      "attr": "isReferencing",
+      "name": "relations",
+      "type": "jsonb",
+      "attr": "getRelations",
       "enabled": false
     },
     {

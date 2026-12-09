@@ -98,6 +98,44 @@ describe('Relations', () => {
     expect(breaches.body[0].breaches[0].uid).toBe(content.body.UID);
   });
 
+  it('should list the relations of a relation choice field', async () => {
+    // Pages have no relation choice field, add the preview image link
+    await admin(request(app).patch('/@content-types/Page'))
+      .send({
+        behaviors: [
+          'dublin_core',
+          'dates',
+          'blocks',
+          'versioning',
+          'short_name',
+          'id_from_title',
+          'folderish',
+          'exclude_from_nav',
+          'preview_image_link',
+        ],
+      })
+      .expect(204);
+    await addPage('page-a', {
+      preview_image_link: [{ '@id': '/news', UID: news, title: 'News' }],
+    });
+
+    const res = await admin(
+      request(app).get('/@relations?source=/page-a'),
+    ).expect(200);
+    expect(res.body.relations.preview_image_link.items_total).toBe(1);
+    expect(res.body.relations.preview_image_link.items[0].target.UID).toBe(
+      news,
+    );
+
+    // Link integrity finds it too
+    const breaches = await admin(
+      request(app).get(`/@linkintegrity?uids=${news}`),
+    ).expect(200);
+    expect(
+      breaches.body[0].breaches.map((breach: any) => breach['@id']),
+    ).toContain('http://localhost:8080/page-a');
+  });
+
   it('should list broken relations only', async () => {
     await addPage('page-a', { relatedItems: [news] });
     await admin(request(app).delete('/news')).expect(204);

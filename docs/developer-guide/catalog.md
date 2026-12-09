@@ -26,18 +26,18 @@ The catalog defines indexes and metadata columns for searching and listing conte
 
 Each entry in the `indexes` array is a column on the `catalog` database table that enables searching, filtering, and sorting.
 
-| Field              | Type      | Description                                                                                                                      |
-| ------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `name`             | `string`  | Column name (prefixed with `_` in the database).                                                                                 |
-| `type`             | `string`  | Data type: `"string"`, `"integer"`, `"path"`, `"uuid"`, `"boolean"`, `"date"`, `"string[]"`, `"uuid[]"`, `"embed"`, or `"text"`. |
-| `attr`             | `string`  | The document attribute or method name to index (e.g. `"getTitle"`, `"description"`, `"workflow_state"`).                         |
-| `title:i18n`       | `string`  | Optional display label.                                                                                                          |
-| `description:i18n` | `string`  | Optional description.                                                                                                            |
-| `group`            | `string`  | Optional UI grouping category (e.g. `"Metadata"`, `"Dates"`, `"Text"`).                                                          |
-| `enabled`          | `boolean` | Whether the index is active and available in queries.                                                                            |
-| `sortable`         | `boolean` | Whether results can be sorted by this index.                                                                                     |
-| `operators`        | `object`  | Optional map of operator IDs to their definitions (title, description, operation, widget) for building query filters.            |
-| `vocabulary`       | `string`  | Optional vocabulary reference for autocomplete in the UI (e.g. `"users"`, `"types"`).                                            |
+| Field              | Type      | Description                                                                                                                                 |
+| ------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`             | `string`  | Column name (prefixed with `_` in the database).                                                                                            |
+| `type`             | `string`  | Data type: `"string"`, `"integer"`, `"path"`, `"uuid"`, `"boolean"`, `"date"`, `"string[]"`, `"uuid[]"`, `"jsonb"`, `"embed"`, or `"text"`. |
+| `attr`             | `string`  | The document attribute or method name to index (e.g. `"getTitle"`, `"description"`, `"workflow_state"`).                                    |
+| `title:i18n`       | `string`  | Optional display label.                                                                                                                     |
+| `description:i18n` | `string`  | Optional description.                                                                                                                       |
+| `group`            | `string`  | Optional UI grouping category (e.g. `"Metadata"`, `"Dates"`, `"Text"`).                                                                     |
+| `enabled`          | `boolean` | Whether the index is active and available in queries.                                                                                       |
+| `sortable`         | `boolean` | Whether results can be sorted by this index.                                                                                                |
+| `operators`        | `object`  | Optional map of operator IDs to their definitions (title, description, operation, widget) for building query filters.                       |
+| `vocabulary`       | `string`  | Optional vocabulary reference for autocomplete in the UI (e.g. `"users"`, `"types"`).                                                       |
 
 ### Metadata items
 
@@ -100,10 +100,10 @@ The file is picked up automatically during seeding — no manual registration is
 
 Every catalog entry stores who may view the item in the `allowedUsersGroupsRoles` index. Search, navigation and folder listings only return entries that share at least one token with the current user. The tokens are:
 
-| Token          | Meaning                                                                 |
-| -------------- | ----------------------------------------------------------------------- |
-| `<role>`       | A role with the `View` permission, globally or in the workflow state.   |
-| `user:<id>`    | A user with a local role that has `View`, or the owner if `Owner` has it. |
-| `group:<id>`   | A group with a local role that has `View`.                              |
+| Token        | Meaning                                                                   |
+| ------------ | ------------------------------------------------------------------------- |
+| `<role>`     | A role with the `View` permission, globally or in the workflow state.     |
+| `user:<id>`  | A user with a local role that has `View`, or the owner if `Owner` has it. |
+| `group:<id>` | A group with a local role that has `View`.                                |
 
 Users and groups are prefixed so a user or group named like a role (for example a group called `Editor`) can't match the role token. Sites created before upgrade `1009` of the core profile stored users and groups without a prefix; `pnpm seed:upgrade` rebuilds the index.

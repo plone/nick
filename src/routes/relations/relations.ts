@@ -12,60 +12,13 @@ import { uniq } from 'es-toolkit/array';
 
 // Internal imports
 import { RequestException } from '../../helpers/error/error';
-import { getFactoryFields } from '../../helpers/schema/schema';
 import { getRootUrl, getUrlByPath } from '../../helpers/url/url';
 import models from '../../models';
 
-// Field factories which store relations
-const relationFactories = ['Relation List', 'Relation Choice'];
-
 interface Relation {
   relation: string;
-  source: any;
+  source: string;
   target: string;
-}
-
-/**
- * Get the relation fields of a schema with their factory.
- * @method getRelationFields
- * @param {Object} schema Schema of a type.
- * @returns {Object} Factory by field name.
- */
-function getRelationFields(schema: any): Record<string, string> {
-  return Object.fromEntries(
-    relationFactories.flatMap((factory) =>
-      getFactoryFields(schema || {}, factory).map((field) => [field, factory]),
-    ),
-  );
-}
-
-/**
- * Get the uuids of a relation field value. A relation list stores uuids, a
- * relation choice stores the objects the frontend sends.
- * @method getTargets
- * @param {any} value Value of the field.
- * @returns {string[]} Uuids of the targets.
- */
-function getTargets(value: any): string[] {
-  return (Array.isArray(value) ? value : value ? [value] : [])
-    .map((item: any) => (typeof item === 'string' ? item : item?.UID))
-    .filter((uuid: any) => typeof uuid === 'string');
-}
-
-/**
- * Fetch the relation fields of all types.
- * @method fetchTypeFields
- * @param {Knex.Transaction} trx Transaction object.
- * @returns {Promise<Object>} Relation fields by type.
- */
-async function fetchTypeFields(
-  trx: Knex.Transaction,
-): Promise<Record<string, Record<string, string>>> {
-  const Type = models.get('Type');
-  const types = await Type.fetchAll({}, {}, trx);
-  return Object.fromEntries(
-    types.map((type: any) => [type.id, getRelationFields(type._schema)]),
-  );
 }
 
 /**
@@ -115,52 +68,52 @@ async function requireDocument(
 }
 
 /**
- * Find the relations stored in the relation fields of the documents.
+ * Find the relations in the relations index of the catalog, which has the
+ * field and the target of the relations of each document.
  * @method findRelations
- * @param {Object} filter Source document, target uuid and relation name.
+ * @param {Object} filter Source uuid, target uuid and relation name.
  * @param {Knex.Transaction} trx Transaction object.
- * @returns {Promise<Relation[]>} Relations with their source document.
+ * @returns {Promise<Relation[]>} Relations, ordered by the path of the source.
  */
 async function findRelations(
   {
     source,
     target,
     relation,
-  }: { source?: any; target?: string; relation?: string },
+  }: { source?: string; target?: string; relation?: string },
   trx: Knex.Transaction,
 ): Promise<Relation[]> {
-  const Document = models.get('Document');
-  const typeFields = await fetchTypeFields(trx);
-  const fields = uniq(
-    Object.values(typeFields).flatMap((fields) => Object.keys(fields)),
-  ).filter((field) => !relation || field === relation);
-  if (fields.length === 0) {
-    return [];
-  }
-
-  // Only fetch documents which have one of the fields
-  const where: any = {
-    deleted: false,
-    json: [
-      'raw',
-      `(${fields.map(() => 'jsonb_exists("json", ?)').join(' OR ')})`,
-      fields,
-    ],
-  };
+  const query = trx('catalog')
+    .select('document', '_relations')
+    .where({ _deleted: false })
+    .orderBy('_path');
   if (source) {
-    where.uuid = source.uuid;
+    query.andWhere({ document: source });
   }
-  const documents = await Document.fetchAll(where, { order: 'path' }, trx);
 
-  // Get the relations of the documents
-  return documents.models.flatMap((document: any) =>
-    Object.keys(typeFields[document.type] || {})
-      .filter((field) => fields.includes(field))
-      .flatMap((field) =>
-        uniq(getTargets(document.json[field]))
-          .filter((uuid) => !target || uuid === target)
-          .map((uuid) => ({ relation: field, source: document, target: uuid })),
-      ),
+  // Containment uses the index, only look at the documents with the relation
+  const filter = {
+    ...(relation ? { field: relation } : {}),
+    ...(target ? { target } : {}),
+  };
+  if (Object.keys(filter).length > 0) {
+    query.whereRaw('"_relations" @> ?::jsonb', [JSON.stringify([filter])]);
+  } else {
+    query.whereRaw('jsonb_array_length("_relations") > 0');
+  }
+
+  return (await query).flatMap((row: any) =>
+    (row._relations as { field: string; target: string }[])
+      .filter(
+        (item) =>
+          (!relation || item.field === relation) &&
+          (!target || item.target === target),
+      )
+      .map((item) => ({
+        relation: item.field,
+        source: row.document,
+        target: item.target,
+      })),
   );
 }
 
@@ -261,16 +214,19 @@ const handler = async (req: Request, trx: Knex.Transaction) => {
         message: req.i18n('You are not authorized to access this resource.'),
       });
     }
-    const relations = await findRelations({}, trx);
-    const existing = await fetchExisting(
-      relations.map((item) => item.target),
-      trx,
+    const { rows } = await trx.raw(
+      `SELECT r->>'field' AS field, t.uuid IS NOT NULL AS found, count(*)::int AS total
+        FROM catalog c
+        CROSS JOIN LATERAL jsonb_array_elements(c."_relations") AS r
+        LEFT JOIN document t ON t.uuid = (r->>'target')::uuid AND NOT t.deleted
+        WHERE NOT c."_deleted"
+        GROUP BY 1, 2
+        ORDER BY 1`,
     );
     const stats: Record<string, number> = {};
     const broken: Record<string, number> = {};
-    relations.forEach((item) => {
-      const counter = existing.has(item.target) ? stats : broken;
-      counter[item.relation] = (counter[item.relation] || 0) + 1;
+    rows.forEach((row: any) => {
+      (row.found ? stats : broken)[row.field] = row.total;
     });
     return {
       json: {
@@ -290,7 +246,7 @@ const handler = async (req: Request, trx: Knex.Transaction) => {
     : undefined;
   const relations = await findRelations(
     {
-      source: sourceDocument,
+      source: sourceDocument?.uuid,
       target: targetDocument?.uuid,
       relation,
     },
@@ -309,38 +265,36 @@ const handler = async (req: Request, trx: Knex.Transaction) => {
     );
     const summaries = await fetchSummaries(
       req,
-      relations.map((item) => item.source.uuid),
+      relations.map((item) => item.source),
       trx,
     );
     relations
-      .filter(
-        (item) => !existing.has(item.target) && summaries[item.source.uuid],
-      )
+      .filter((item) => !existing.has(item.target) && summaries[item.source])
       .forEach((item) => {
         output[item.relation] = output[item.relation] || {
           items: [],
           items_total: 0,
         };
         output[item.relation].items.push([
-          summaries[item.source.uuid]['@id'],
+          summaries[item.source]['@id'],
           item.target,
         ]);
       });
   } else {
     const summaries = await fetchSummaries(
       req,
-      relations.flatMap((item) => [item.source.uuid, item.target]),
+      relations.flatMap((item) => [item.source, item.target]),
       trx,
     );
     relations
-      .filter((item) => summaries[item.source.uuid] && summaries[item.target])
+      .filter((item) => summaries[item.source] && summaries[item.target])
       .forEach((item) => {
         output[item.relation] = output[item.relation] || {
           items: [],
           items_total: 0,
         };
         output[item.relation].items.push({
-          source: summaries[item.source.uuid],
+          source: summaries[item.source],
           target: summaries[item.target],
         });
       });
