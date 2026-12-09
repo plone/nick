@@ -305,6 +305,135 @@ describe('Content', () => {
     );
   });
 
+  it('should add the summary of their targets to relation fields on read', async () => {
+    vi.mocked(validate).mockReturnValue(true);
+    const imageUuid = uuid();
+    const imageUid = '6a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a01';
+    const pageUid = '6a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a02';
+    const missingUid = '6a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a03';
+    const admin = (req: request.Test) =>
+      req
+        .set('Accept', 'application/json')
+        .set('Authorization', `Bearer ${token}`);
+
+    // Pages get a preview image link
+    await admin(request(app).patch('/@content-types/Page'))
+      .send({
+        behaviors: [
+          'dublin_core',
+          'dates',
+          'blocks',
+          'versioning',
+          'short_name',
+          'id_from_title',
+          'folderish',
+          'exclude_from_nav',
+          'preview_image_link',
+        ],
+      })
+      .expect(204);
+
+    // An image and a page without an image as targets
+    await admin(request(app).post('/news'))
+      .send({
+        '@type': 'Image',
+        id: 'portrait',
+        uuid: imageUid,
+        title: 'Portrait',
+        description: 'A portrait',
+        image: {
+          data: png,
+          encoding: 'base64',
+          'content-type': 'image/png',
+          filename: 'portrait.png',
+        },
+      })
+      .expect(201);
+    await admin(request(app).post('/news'))
+      .send({
+        '@type': 'Page',
+        id: 'other',
+        uuid: pageUid,
+        title: 'Other',
+      })
+      .expect(201);
+    const link = (id: string, uid: string, title: string) => [
+      { '@id': id, UID: uid, title },
+    ];
+    await admin(request(app).post('/news'))
+      .send({
+        '@type': 'Page',
+        id: 'linked',
+        uuid: '6a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a04',
+        title: 'Linked',
+        preview_image_link: link('/news/portrait', imageUid, 'Portrait'),
+        relatedItems: [imageUid, pageUid],
+      })
+      .expect(201);
+    await admin(request(app).post('/news'))
+      .send({
+        '@type': 'Page',
+        id: 'missing',
+        uuid: '6a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a05',
+        title: 'Missing',
+        preview_image_link: link('/news/gone', missingUid, 'Gone'),
+      })
+      .expect(201);
+
+    const image = {
+      '@type': 'Image',
+      UID: imageUid,
+      title: 'Portrait',
+      description: 'A portrait',
+      review_state: 'private',
+      image_field: 'image',
+    };
+    const scales = (data: any) => {
+      expect(data.image_scales.image).toHaveLength(1);
+      expect(data.image_scales.image[0]).toMatchObject({
+        download: `@@images/${imageUuid}.png`,
+        width: 1,
+        height: 1,
+        base_path: '/news/portrait',
+      });
+    };
+
+    // A relation choice stays a list of one item, with the summary
+    let res = await admin(request(app).get('/news/linked')).expect(200);
+    expect(res.body.preview_image_link).toHaveLength(1);
+    expect(res.body.preview_image_link[0]).toMatchObject({
+      '@id': '/news/portrait',
+      ...image,
+    });
+    scales(res.body.preview_image_link[0]);
+
+    // Relation lists get the summary of image and other targets
+    const related = Object.fromEntries(
+      res.body.relatedItems.map((item: any) => [item.UID, item]),
+    );
+    expect(related[imageUid]).toMatchObject({
+      '@id': '/news/portrait',
+      ...image,
+    });
+    scales(related[imageUid]);
+    expect(related[pageUid]).toMatchObject({
+      '@id': '/news/other',
+      '@type': 'Page',
+      UID: pageUid,
+      title: 'Other',
+      description: '',
+      // Pages have a preview image link now, but this one has no image
+      image_field: 'preview_image_link',
+      image_scales: {},
+    });
+
+    // A missing target keeps its data
+    res = await admin(request(app).get('/news/missing')).expect(200);
+    expect(res.body.preview_image_link).toEqual(
+      link('/news/gone', missingUid, 'Gone'),
+    );
+  });
+
   it('should ignore a workflow history sent on create', async () => {
     const Document = models.get('Document');
     await request(app)
@@ -1300,5 +1429,39 @@ describe('Language', () => {
       language: 'en',
     });
     expect(other.body.language.token).toBe('en');
+  });
+
+  it('should store the seo fields and send X-Robots-Tag for noindex', async () => {
+    const page = await add('/', {
+      '@type': 'Page',
+      uuid: '7d1e0c2a-5b3f-4c6d-8e9f-0a1b2c3d4e04',
+      id: 'seo-page',
+      title: 'SEO page',
+      seo_title: 'SEO page for search engines',
+      seo_canonical_url: 'https://example.com/seo-page',
+    });
+    expect(page.body.seo_title).toBe('SEO page for search engines');
+    expect(page.body.seo_canonical_url).toBe('https://example.com/seo-page');
+
+    const get = () =>
+      request(app)
+        .get('/seo-page')
+        .set('Accept', 'application/json')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(200);
+
+    let res = await get();
+    expect(res.headers['x-robots-tag']).toBeUndefined();
+
+    await request(app)
+      .patch('/seo-page')
+      .set('Accept', 'application/json')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ seo_noindex: true })
+      .expect(204);
+
+    res = await get();
+    expect(res.headers['x-robots-tag']).toBe('noindex');
+    expect(res.body.seo_noindex).toBe(true);
   });
 });
