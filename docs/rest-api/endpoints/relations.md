@@ -7,7 +7,7 @@ parent: Endpoints
 
 Relations link a content item (the source) to other content items (the targets). Nick stores the relations in the relation fields of the source, like `relatedItems` of the categorization behavior (a "Relation List") or `preview_image_link` (a "Relation Choice"). The name of a relation is the name of its field.
 
-The `@relations` endpoint lists, adds and removes relations, like the `@relations` service of plone.restapi. Call it on the site root.
+The `@relations` endpoint lists relations, like the `@relations` service of plone.restapi. Call it on the site root.
 
 ## Listing relations
 
@@ -66,58 +66,4 @@ Without parameters, the endpoint returns the number of relations by relation nam
 
 ```http
 {% include_relative examples/relations/get_all.res %}
-```
-
-## Adding relations
-
-Add relations with a POST request and a list of `items`, each with a `source`, a `target` (paths or UIDs) and a `relation`:
-
-```http
-{% include_relative examples/relations/post.req %}
-```
-
-```ts
-{% include_relative examples/relations/post.ts %}
-```
-
-```http
-{% include_relative examples/relations/post.res %}
-```
-
-The relation must be a relation field of the source and the current user needs the `Modify` permission on the source. A relation which already exists is not added again, and a "Relation Choice" field has only one target, so a new target replaces the current one.
-
-Unlike Plone, Nick has no relation catalog, so relations which are not stored in a field of the source can't be added.
-
-## Removing relations
-
-Remove relations with a DELETE request and a list of `items`:
-
-```http
-{% include_relative examples/relations/delete.req %}
-```
-
-```ts
-{% include_relative examples/relations/delete.ts %}
-```
-
-```http
-{% include_relative examples/relations/delete.res %}
-```
-
-Instead of `items`, give a `source`, a `target` and/or a `relation` to remove all relations which match them. The current user needs the `Modify` permission on the sources.
-
-## Fixing relations
-
-Remove the broken relations, whose target was deleted, from the relation fields with a POST request to `@relations/rebuild`. This requires the `Manage Site` permission. The `flush` parameter of plone.restapi is accepted, but has no effect, as there is no relation catalog to rebuild:
-
-```http
-{% include_relative examples/relations/rebuild.req %}
-```
-
-```ts
-{% include_relative examples/relations/rebuild.ts %}
-```
-
-```http
-{% include_relative examples/relations/rebuild.res %}
 ```

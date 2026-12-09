@@ -2,6 +2,10 @@
 
 ## 3.1.4 (unreleased)
 
+### Feature
+
+- Add the `@relations` endpoint of plone.restapi, for the "Links and references" view of Plone frontends: list the relations by `source`, `target` and `relation`, also only the broken ones (`onlyBroken`), and the stats of all relations. The relations are the ones stored in the relation fields, like `relatedItems`. The client methods are named like those of `@plone/client`: `getRelations` and `getAllRelations` #148 @sneridagh
+
 ## 3.1.3 (2026-12-08)
 
 ### Feature
@@ -15,10 +19,6 @@
 - Copy items whose type has a file or image field which is not set, like the `opengraph_image` of the `seo` behavior, instead of failing with a 500 @sneridagh
 - Return `plone.site_logo` of `@site` on the url of the request, like the other urls, instead of `frontendUrl` with a hard-coded `/en/`, which gave a broken logo on sites without language folders and behind a frontend on another host @sneridagh
 - Store a choice field whose choices are `True` and `False`, like `allow_discussion`, as a boolean, the value of its terms in Plone, so it reads back as `true` or `false` like plone.restapi instead of the string `"True"`. The token, the term or a boolean are accepted. #147 @sneridagh
-
-### Feature
-
-- Add the `@relations` endpoint of plone.restapi, for the "Links and references" view of Plone frontends: list the relations by `source`, `target` and `relation`, also only the broken ones (`onlyBroken`), the stats of all relations, add and remove relations, and remove the broken relations with `@relations/rebuild`. The relations are the ones stored in the relation fields, like `relatedItems`. The client methods are named like those of `@plone/client`: `getRelations`, `getAllRelations`, `createRelations`, `deleteRelations` and `fixRelations` #148 @sneridagh
 
 ## 3.1.2 (2026-12-08)
 

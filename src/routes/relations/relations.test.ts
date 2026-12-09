@@ -46,13 +46,6 @@ describe('Relations', () => {
   it('should get the stats of all relations', () =>
     testRequest(app, 'relations/get_all'));
 
-  it('should add relations', () => testRequest(app, 'relations/post'));
-
-  it('should delete relations', () => testRequest(app, 'relations/delete'));
-
-  it('should fix broken relations', () =>
-    testRequest(app, 'relations/rebuild'));
-
   it('should filter on the relation name', async () => {
     const res = await admin(
       request(app).get('/@relations?relation=relatedItems&source=/events'),
@@ -80,29 +73,13 @@ describe('Relations', () => {
     await admin(request(app).get('/@relations?source=/unknown')).expect(400);
   });
 
-  it('should add, list and remove relations', async () => {
-    await addPage('page-a');
+  it('should list the relations of pages', async () => {
     await addPage('page-b');
     await addPage('page-c');
+    await addPage('page-a', {
+      relatedItems: [uuids['page-b'], uuids['page-c']],
+    });
 
-    await admin(request(app).post('/@relations'))
-      .send({
-        items: [
-          { source: '/page-a', target: '/page-b', relation: 'relatedItems' },
-          { source: '/page-a', target: '/page-c', relation: 'relatedItems' },
-          { source: '/page-a', target: '/page-b', relation: 'relatedItems' },
-        ],
-      })
-      .expect(204);
-
-    // The targets are stored once, in the field of the source
-    const content = await admin(request(app).get('/page-a')).expect(200);
-    expect(content.body.relatedItems.map((item: any) => item['@id'])).toEqual([
-      '/page-b',
-      '/page-c',
-    ]);
-
-    // The relations are listed
     const res = await admin(
       request(app).get('/@relations?source=/page-a'),
     ).expect(200);
@@ -113,62 +90,12 @@ describe('Relations', () => {
     ).toEqual(['http://localhost:8080/page-b', 'http://localhost:8080/page-c']);
 
     // And indexed, link integrity finds them
+    const content = await admin(request(app).get('/page-a')).expect(200);
     const target = await admin(request(app).get('/page-b')).expect(200);
     const breaches = await admin(
       request(app).get(`/@linkintegrity?uids=${target.body.UID}`),
     ).expect(200);
     expect(breaches.body[0].breaches[0].uid).toBe(content.body.UID);
-
-    // Remove one relation
-    await admin(request(app).delete('/@relations'))
-      .send({
-        items: [
-          { source: '/page-a', target: '/page-b', relation: 'relatedItems' },
-        ],
-      })
-      .expect(204);
-    const after = await admin(
-      request(app).get('/@relations?source=/page-a'),
-    ).expect(200);
-    expect(after.body.relations.relatedItems.items_total).toBe(1);
-
-    // Remove the relations of a target
-    await admin(request(app).delete('/@relations'))
-      .send({ target: '/page-c' })
-      .expect(204);
-    const none = await admin(
-      request(app).get('/@relations?source=/page-a'),
-    ).expect(200);
-    expect(none.body.relations).toEqual({});
-
-    // A relation which doesn't exist can't be removed
-    await admin(request(app).delete('/@relations'))
-      .send({
-        items: [
-          { source: '/page-a', target: '/page-b', relation: 'relatedItems' },
-        ],
-      })
-      .expect(400);
-
-    // Without items or a filter nothing is removed
-    await admin(request(app).delete('/@relations')).send({}).expect(400);
-  });
-
-  it('should refuse a field which is not a relation field', async () => {
-    await addPage('page-a');
-    await admin(request(app).post('/@relations'))
-      .send({
-        items: [{ source: '/page-a', target: '/news', relation: 'title' }],
-      })
-      .expect(400);
-    await admin(request(app).post('/@relations'))
-      .send({
-        items: [
-          { source: '/page-a', target: '/unknown', relation: 'relatedItems' },
-        ],
-      })
-      .expect(400);
-    await admin(request(app).post('/@relations')).send({}).expect(400);
   });
 
   it('should list broken relations only', async () => {
@@ -212,18 +139,5 @@ describe('Relations', () => {
 
     // The stats are for managers only
     await user(request(app).get('/@relations')).expect(401);
-
-    // A user who can't modify the source can't add or remove relations
-    await user(request(app).post('/@relations'))
-      .send({
-        items: [
-          { source: '/events', target: '/news', relation: 'relatedItems' },
-        ],
-      })
-      .expect(401);
-    await user(request(app).delete('/@relations'))
-      .send({ source: '/events' })
-      .expect(401);
-    await user(request(app).post('/@relations/rebuild')).expect(401);
   });
 });

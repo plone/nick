@@ -1294,12 +1294,6 @@ msgctxt "Helpers|Behaviors"
 msgid "Generates the id of new items from their title."
 msgstr ""
 
-#. Default: "Give the items to remove or a source, target or relation."
-#: src/routes/relations/relations.ts:562
-msgctxt "Routes|Relations"
-msgid "Give the items to remove or a source, target or relation."
-msgstr ""
-
 #. Default: "Gives the ability to rename an item from its edit form."
 #: src/profiles/core/behaviors/preview_image_link.json:4
 #: src/profiles/core/behaviors/short_name.json:4
@@ -3181,21 +3175,9 @@ msgstr ""
 
 #. Default: "The item “{id}” is not found."
 #: src/routes/content/content.ts:1185
-#: src/routes/relations/relations.ts:115
+#: src/routes/relations/relations.ts:109
 msgctxt "Routes|Content"
 msgid "The item “{id}” is not found."
-msgstr ""
-
-#. Default: "The item “{item}” has no relation field “{relation}”."
-#: src/routes/relations/relations.ts:483
-msgctxt "Routes|Relations"
-msgid "The item “{item}” has no relation field “{relation}”."
-msgstr ""
-
-#. Default: "The items to add are missing."
-#: src/routes/relations/relations.ts:470
-msgctxt "Routes|Relations"
-msgid "The items to add are missing."
 msgstr ""
 
 #. Default: "The item’s title, transformed for sorting"
@@ -3265,12 +3247,6 @@ msgstr "Die Person, die den Inhalt erstellt hat"
 msgctxt "Profiles|Core|Controlpanels|Mail"
 msgid "The port of your local SMTP (outgoing email) server. Usually '25'."
 msgstr "Der Port deines lokalen SMTP-Servers (ausgehende E-Mail). Normalerweise '25'."
-
-#. Default: "The relation “{relation}” from “{source}” to “{target}” is not found."
-#: src/routes/relations/relations.ts:535
-msgctxt "Routes|Relations"
-msgid "The relation “{relation}” from “{source}” to “{target}” is not found."
-msgstr ""
 
 #. Default: "The request body is not valid JSON."
 #: src/app.ts:322
@@ -3901,8 +3877,7 @@ msgstr ""
 #: src/routes/recyclebin/recyclebin.ts:45
 #: src/routes/recyclebin/recyclebin.ts:114
 #: src/routes/recyclebin/recyclebin.ts:212
-#: src/routes/relations/relations.ts:266
-#: src/routes/relations/relations.ts:307
+#: src/routes/relations/relations.ts:261
 #: src/routes/translations/translations.ts:39
 #: src/routes/types/types.ts:44
 #: src/routes/users/users.ts:485
