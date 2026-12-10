@@ -1,6 +1,6 @@
 # Change Log
 
-## 3.1.4 (unreleased)
+## 3.1.4 (2026-12-10)
 
 ### Bugfix
 
