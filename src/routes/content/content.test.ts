@@ -434,6 +434,137 @@ describe('Content', () => {
     );
   });
 
+  it('should resolve the values of relation fields on save', async () => {
+    vi.mocked(validate).mockReturnValue(true);
+    const imageUid = '6a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3b01';
+    const pageUid = '6a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3b02';
+    const admin = (req: request.Test) =>
+      req
+        .set('Accept', 'application/json')
+        .set('Authorization', `Bearer ${token}`);
+
+    // Pages get a preview image link
+    await admin(request(app).patch('/@content-types/Page'))
+      .send({
+        behaviors: [
+          'dublin_core',
+          'dates',
+          'blocks',
+          'versioning',
+          'short_name',
+          'id_from_title',
+          'folderish',
+          'exclude_from_nav',
+          'preview_image_link',
+        ],
+      })
+      .expect(204);
+    await admin(request(app).post('/news'))
+      .send({
+        '@type': 'Image',
+        id: 'portrait',
+        uuid: imageUid,
+        title: 'Portrait',
+        image: {
+          data: png,
+          encoding: 'base64',
+          'content-type': 'image/png',
+          filename: 'portrait.png',
+        },
+      })
+      .expect(201);
+    await admin(request(app).post('/news'))
+      .send({ '@type': 'Page', id: 'other', uuid: pageUid, title: 'Other' })
+      .expect(201);
+    await admin(request(app).post('/news'))
+      .send({
+        '@type': 'Page',
+        id: 'linked',
+        title: 'Linked',
+        // A path, like the image widget of Plone Aurora sends
+        preview_image_link: '/news/portrait',
+      })
+      .expect(201);
+
+    const stored = [
+      { '@id': '/news/portrait', UID: imageUid, title: 'Portrait' },
+    ];
+    const check = async () => {
+      const res = await admin(request(app).get('/news/linked')).expect(200);
+      expect(res.body.preview_image_link).toHaveLength(1);
+      expect(res.body.preview_image_link[0]).toMatchObject({
+        ...stored[0],
+        '@type': 'Image',
+        image_field: 'image',
+      });
+      const search = await admin(
+        request(app).get('/news/@search?path.query=/news/linked&path.depth=0'),
+      ).expect(200);
+      expect(search.body.items[0].image_field).toBe('preview_image_link');
+      expect(
+        search.body.items[0].image_scales.preview_image_link[0].base_path,
+      ).toBe('/news/portrait');
+    };
+    await check();
+
+    // The values plone.restapi accepts: a uid, a path, the url of the api or
+    // of a frontend, an object with an @id and lists of them
+    const values = [
+      imageUid,
+      '/news/portrait',
+      'http://localhost:8080/news/portrait',
+      'http://localhost:3000/++api++/news/portrait/',
+      { '@id': '/news/portrait' },
+      [{ '@id': 'http://localhost:3000/news/portrait' }],
+      [imageUid],
+    ];
+    for (const value of values) {
+      await admin(request(app).patch('/news/linked'))
+        .send({ preview_image_link: null })
+        .expect(204);
+      await admin(request(app).patch('/news/linked'))
+        .send({ preview_image_link: value })
+        .expect(204);
+      await check();
+    }
+
+    // Empty values clear the relation
+    for (const value of [null, '', []]) {
+      await admin(request(app).patch('/news/linked'))
+        .send({ preview_image_link: value })
+        .expect(204);
+      const res = await admin(request(app).get('/news/linked')).expect(200);
+      expect(res.body.preview_image_link).toBeNull();
+    }
+
+    // Relation lists get the uids of their targets
+    await admin(request(app).patch('/news/linked'))
+      .send({
+        relatedItems: [
+          '/news/portrait',
+          { '@id': 'http://localhost:3000/news/other' },
+        ],
+      })
+      .expect(204);
+    const res = await admin(request(app).get('/news/linked')).expect(200);
+    expect(res.body.relatedItems.map((item: any) => item.UID)).toEqual([
+      imageUid,
+      pageUid,
+    ]);
+
+    // A target which can't be found is a bad request, not a server error
+    for (const body of [
+      { preview_image_link: '/news/gone' },
+      { preview_image_link: [{ '@id': '/news/gone' }] },
+      { relatedItems: ['/news/gone'] },
+    ]) {
+      const bad = await admin(request(app).patch('/news/linked'))
+        .send(body)
+        .expect(400);
+      expect(bad.body.message).toContain('/news/gone');
+    }
+  });
+
   it('should ignore a workflow history sent on create', async () => {
     const Document = models.get('Document');
     await request(app)
