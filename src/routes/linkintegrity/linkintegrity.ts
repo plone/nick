@@ -71,7 +71,11 @@ export default [
         const breaches = (
           await Catalog.fetchAllRestricted(
             {
-              _isReferencing: ['&&', [item._UID]],
+              _relations: [
+                'raw',
+                '"_relations" @> ?::jsonb',
+                [JSON.stringify([{ target: item._UID }])],
+              ],
             },
             {},
             trx,

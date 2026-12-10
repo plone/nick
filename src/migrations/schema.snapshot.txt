@@ -44,12 +44,12 @@ column public.catalog._getObjPositionInParent integer  # profile
 column public.catalog._getRawRelatedItems uuid[]  # profile
 column public.catalog._id text  # profile
 column public.catalog._isFolderish boolean  # profile
-column public.catalog._isReferencing uuid[]  # profile
 column public.catalog._is_folderish boolean  # profile
 column public.catalog._modified timestamp with time zone  # profile
 column public.catalog._parent uuid  # profile
 column public.catalog._path text  # profile
 column public.catalog._portal_type text  # profile
+column public.catalog._relations jsonb  # profile
 column public.catalog._review_state text  # profile
 column public.catalog._sortable_title text  # profile
 column public.catalog._start timestamp with time zone  # profile
@@ -307,12 +307,12 @@ index public.catalog.catalog__getrawrelateditems_index CREATE INDEX catalog__get
 index public.catalog.catalog__id_index CREATE INDEX catalog__id_index ON public.catalog USING btree (_id)  # profile
 index public.catalog.catalog__is_folderish_index CREATE INDEX catalog__is_folderish_index ON public.catalog USING btree (_is_folderish)  # profile
 index public.catalog.catalog__isfolderish_index CREATE INDEX catalog__isfolderish_index ON public.catalog USING btree ("_isFolderish")  # profile
-index public.catalog.catalog__isreferencing_index CREATE INDEX catalog__isreferencing_index ON public.catalog USING gin ("_isReferencing")  # profile
 index public.catalog.catalog__modified_index CREATE INDEX catalog__modified_index ON public.catalog USING btree (_modified)  # profile
 index public.catalog.catalog__parent_index CREATE INDEX catalog__parent_index ON public.catalog USING btree (_parent)  # profile
 index public.catalog.catalog__path_index CREATE INDEX catalog__path_index ON public.catalog USING btree (_path)  # profile
 index public.catalog.catalog__path_pattern_index CREATE INDEX catalog__path_pattern_index ON public.catalog USING btree (_path varchar_pattern_ops)  # profile
 index public.catalog.catalog__portal_type_index CREATE INDEX catalog__portal_type_index ON public.catalog USING btree (_portal_type)  # profile
+index public.catalog.catalog__relations_index CREATE INDEX catalog__relations_index ON public.catalog USING gin (_relations jsonb_path_ops)  # profile
 index public.catalog.catalog__review_state_index CREATE INDEX catalog__review_state_index ON public.catalog USING btree (_review_state)  # profile
 index public.catalog.catalog__searchabletext_index CREATE INDEX catalog__searchabletext_index ON public.catalog USING gin ("_SearchableText")  # profile
 index public.catalog.catalog__sortable_title_index CREATE INDEX catalog__sortable_title_index ON public.catalog USING btree (_sortable_title)  # profile

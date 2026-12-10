@@ -2,6 +2,11 @@
 
 ## 3.1.4 (unreleased)
 
+### Feature
+
+- Add the `@relations` endpoint of plone.restapi, for the "Links and references" view of Plone frontends: list the relations by `source`, `target` and `relation`, also only the broken ones (`onlyBroken`), and the stats of all relations. The relations are the ones stored in the relation fields, like `relatedItems`, and are read from the new `relations` catalog index. The client methods are named like those of `@plone/client`: `getRelations` and `getAllRelations` #148 @sneridagh
+- Replace the `isReferencing` catalog index by a `relations` index, a `jsonb` index with the field and the target of each relation, which also has the `Relation Choice` fields like `preview_image_link`, so `@linkintegrity` finds those too. The catalog supports the `jsonb` index type, with a GIN index. Upgrade step 1024 fills the index and removes `isReferencing`, so run the upgrade (`pnpm seed:upgrade`) #148 @sneridagh
+
 ## 3.1.3 (2026-12-08)
 
 ### Feature

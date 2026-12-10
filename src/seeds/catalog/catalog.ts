@@ -79,6 +79,9 @@ export const seedCatalog = async (
           case 'uuid[]':
             table.specificType(field, 'uuid[]').index(null, 'GIN');
             break;
+          case 'jsonb':
+            table.specificType(field, 'jsonb');
+            break;
           case 'embed':
             table.specificType(
               field,
@@ -96,12 +99,20 @@ export const seedCatalog = async (
       // Better estimates for rare words and keywords, see the
       // catalog_statistics migration
       if (
-        ['text', 'string[]', 'uuid[]'].includes(index.type) &&
+        ['text', 'string[]', 'uuid[]', 'jsonb'].includes(index.type) &&
         index.name !== 'allowedUsersGroupsRoles'
       ) {
         await trx.raw(
           'ALTER TABLE catalog ALTER COLUMN ?? SET STATISTICS 1000',
           [`_${index.name}`],
+        );
+      }
+      // Containment queries on jsonb, like the relations of a document,
+      // need only the paths and values of the documents
+      if (index.type === 'jsonb') {
+        await trx.raw(
+          'CREATE INDEX ?? ON catalog USING GIN (?? jsonb_path_ops)',
+          [`catalog__${index.name.toLowerCase()}_index`, `_${index.name}`],
         );
       }
       // Prefix queries on paths need the pattern operator class
