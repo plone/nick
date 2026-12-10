@@ -347,9 +347,14 @@ export async function handleRelationLists(
  */
 function relationPath(value: string): string {
   const path = /^https?:\/\//.test(value) ? new URL(value).pathname : value;
-  const stripped = stripPath(decodeURI(path))
-    .replace(/^\/\+\+api\+\+/, '')
-    .replace(/\/+$/, '');
+  let stripped = stripPath(decodeURI(path)).replace(/^\/\+\+api\+\+/, '');
+  // Trim trailing slashes without a regular expression, which would be slow
+  // on values with many slashes
+  let end = stripped.length;
+  while (end > 0 && stripped[end - 1] === '/') {
+    end--;
+  }
+  stripped = stripped.slice(0, end);
   return stripped === '' ? '/' : stripped;
 }
 
