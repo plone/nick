@@ -2,6 +2,10 @@
 
 ## 3.1.4 (unreleased)
 
+### Bugfix
+
+- Accept the values of relation fields that plone.restapi accepts (a uid, a path, the url of the api or of a frontend, an object with an `@id` or a `UID`, or a list of them) and store a `Relation Choice`, like `preview_image_link`, as a list of one item with the `@id`, `UID` and `title` of its target, instead of failing with a 500. The image widget of Plone Aurora sends a path, so a preview image could not be saved. A target which can't be found is a 400, and an empty value clears the relation @sneridagh
+
 ### Feature
 
 - Add the `@relations` endpoint of plone.restapi, for the "Links and references" view of Plone frontends: list the relations by `source`, `target` and `relation`, also only the broken ones (`onlyBroken`), and the stats of all relations. The relations are the ones stored in the relation fields, like `relatedItems`, and are read from the new `relations` catalog index. The client methods are named like those of `@plone/client`: `getRelations` and `getAllRelations` #148 @sneridagh

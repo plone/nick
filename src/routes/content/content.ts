@@ -27,7 +27,7 @@ import {
   handleBlocks,
   handleFiles,
   handleImages,
-  handleRelationLists,
+  handleRelations,
   isInlineContentType,
   parentSummary,
 } from '../../helpers/content/content';
@@ -1005,12 +1005,12 @@ export default [
         type._schema,
       );
 
-      // Handle files, images and relation lists
+      // Handle files, images and relations
       const schema = type._schema;
       json = await handleBlocks(json);
       json = await handleFiles(json, schema, trx);
       json = await handleImages(json, schema, trx);
-      json = await handleRelationLists(json, schema);
+      json = await handleRelations(json, schema, trx);
 
       // Create new document
       let document = Document.fromJson({
@@ -1297,7 +1297,7 @@ export default [
       json = await handleBlocks(json);
       json = await handleFiles(json, schema, trx);
       json = await handleImages(json, schema, trx);
-      json = await handleRelationLists(json, schema);
+      json = await handleRelations(json, schema, trx);
       json = { ...req.document.json, ...json };
 
       // Create new version

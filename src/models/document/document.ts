@@ -2044,12 +2044,12 @@ export class Document extends Model {
     // Add relation choice fields
     await Promise.all(
       relationChoiceFields.map(async (field: string) => {
-        if (self.json[field] && self.json[field].length > 0) {
-          const target = await Document.fetchById(
-            self.json[field][0].UID,
-            {},
-            trx,
-          );
+        // Only a list of items with a uid refers to a target
+        const uid = Array.isArray(self.json[field])
+          ? self.json[field][0]?.UID
+          : undefined;
+        if (typeof uid === 'string') {
+          const target = await Document.fetchById(uid, {}, trx);
           // The target may be gone
           if (target && isObject(target.json.image)) {
             image_scales[field] = [

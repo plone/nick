@@ -22,7 +22,8 @@ import { isPlateRegion } from '../../blocks/plate/plate';
 import { mapPlateBlocks } from '../plate/plate';
 import { getFactoryFields } from '../schema/schema';
 import { mapAsync } from '../utils/utils';
-import { getUrl, getUrlByPath } from '../../helpers/url/url';
+import { RequestException } from '../error/error';
+import { getUrl, getUrlByPath, stripPath } from '../../helpers/url/url';
 import models from '../../models';
 import { handler as actions } from '../../routes/actions/actions';
 import { handler as breadcrumbs } from '../../routes/breadcrumbs/breadcrumbs';
@@ -53,6 +54,10 @@ interface Json {
   blocks?: Record<string, Block>;
   [key: string]: any;
 }
+
+// A uid, like those of Plone and Nick
+const UUID =
+  /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 
 /**
  * Check if a field value refers to a file in a profile, like
@@ -330,6 +335,116 @@ export async function handleRelationLists(
   });
 
   // Return new field data
+  return fields;
+}
+
+/**
+ * Get the path of a relation value: a path, or the url of a frontend or of
+ * the api, like `http://localhost:3000/news/portrait`.
+ * @method relationPath
+ * @param {string} value Path or url.
+ * @returns {string} Path.
+ */
+function relationPath(value: string): string {
+  const path = /^https?:\/\//.test(value) ? new URL(value).pathname : value;
+  let stripped = stripPath(decodeURI(path)).replace(/^\/\+\+api\+\+/, '');
+  // Trim trailing slashes without a regular expression, which would be slow
+  // on values with many slashes
+  let end = stripped.length;
+  while (end > 0 && stripped[end - 1] === '/') {
+    end--;
+  }
+  stripped = stripped.slice(0, end);
+  return stripped === '' ? '/' : stripped;
+}
+
+/**
+ * Handle relations: resolve the values of `Relation Choice` and
+ * `Relation List` fields to their targets, like the relation deserializers of
+ * plone.restapi. A value is a uid, a path, a url, an object with a `UID` or
+ * an `@id`, or a list of them. A relation choice is stored as a list of one
+ * item with the `@id`, `UID` and `title` of its target, a relation list as a
+ * list of uids. Items with a `UID` are kept, so imported content keeps
+ * relations to targets which are gone.
+ * @method handleRelations
+ * @param {Json} json Current json object.
+ * @param {Schema} schema Schema object.
+ * @param {Knex.Transaction} trx Transaction object.
+ * @returns {Json} Fields with the relations resolved.
+ * @throws {RequestException} 400 when a target can't be found.
+ */
+export async function handleRelations(
+  json: Json,
+  schema: Schema,
+  trx: Knex.Transaction,
+): Promise<Json> {
+  const Document = models.get('Document');
+  const fields = { ...json };
+
+  // Find the target of a value, undefined if it has a uid already
+  const resolve = async (field: string, value: any): Promise<any> => {
+    if (isObject(value) && typeof (value as any).UID === 'string') {
+      return undefined;
+    }
+    const reference = isObject(value) ? (value as any)['@id'] : value;
+    if (typeof reference === 'string' && reference !== '') {
+      const target = UUID.test(reference)
+        ? await Document.fetchById(reference, {}, trx)
+        : await Document.fetchOne({ path: relationPath(reference) }, {}, trx);
+      if (target && !target.deleted) {
+        return target;
+      }
+    }
+    throw new RequestException(400, {
+      message: `Could not resolve the relation of ${field}: ${JSON.stringify(
+        value,
+      )}`,
+    });
+  };
+
+  // A relation choice: a list of one item with the summary of its target
+  await mapAsync(
+    getFactoryFields(schema, 'Relation Choice'),
+    async (field: string) => {
+      if (!(field in fields)) {
+        return;
+      }
+      const values = Array.isArray(fields[field])
+        ? fields[field]
+        : [fields[field]];
+      const value = values.find(
+        (item: any) => item !== null && item !== undefined && item !== '',
+      );
+      if (value === undefined) {
+        fields[field] = null;
+        return;
+      }
+      const target = await resolve(field, value);
+      fields[field] = target
+        ? [{ '@id': target.path, UID: target.uuid, title: target.json.title }]
+        : [value];
+    },
+  );
+
+  // A relation list: a list of uids
+  await mapAsync(getFactoryFields(schema, 'Relation List'), async (field) => {
+    if (!fields[field]) {
+      return;
+    }
+    const values = Array.isArray(fields[field])
+      ? fields[field]
+      : [fields[field]];
+    fields[field] = await mapAsync(values, async (item: any) => {
+      if (isObject(item) && typeof (item as any).UID === 'string') {
+        return (item as any).UID;
+      }
+      if (typeof item === 'string' && UUID.test(item)) {
+        return item;
+      }
+      return (await resolve(field, item)).uuid;
+    });
+  });
+
   return fields;
 }
 
