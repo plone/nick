@@ -5,6 +5,7 @@
 
 // Type imports
 import type { Knex } from 'knex';
+import type { DocumentRelation } from '../../helpers/relations/relations';
 import type { DeleteInfo, Json, Request } from '../../types';
 
 // External imports
@@ -46,6 +47,7 @@ import {
 import config from '../../helpers/config/config';
 import { copyFile, removeFile } from '../../helpers/fs/fs';
 import { lockExpired } from '../../helpers/lock/lock';
+import { getRelations } from '../../helpers/relations/relations';
 import { getFactoryFields } from '../../helpers/schema/schema';
 import { getRootUrl } from '../../helpers/url/url';
 import {
@@ -1936,24 +1938,16 @@ export class Document extends Model {
   }
 
   /**
-   * List of documents that are referenced by this document
-   * @method isReferencing
-   * @param {Knex.Transaction} trx Transaction object.
-   * @return {Promise<string[]>} List of documents.
+   * Relations stored in the relation fields (Relation List and Relation
+   * Choice) of this document, with the name of the field and the uuid of the
+   * target, for the relations catalog index.
+   * @method getRelations
+   * @param {Knex.Transaction} _trx Transaction object.
+   * @return {Promise<DocumentRelation[]>} Relations of this document.
    */
-  async isReferencing(_trx?: Knex.Transaction): Promise<any[]> {
+  async getRelations(_trx?: Knex.Transaction): Promise<DocumentRelation[]> {
     const self: InstanceType<typeof Document> = this;
-
-    // Get file fields
-    const relationListFields = getFactoryFields(
-      self._type._schema,
-      'Relation List',
-    );
-
-    // Return allowed
-    return flatten(
-      relationListFields.map((field: string) => self.json[field] || []),
-    );
+    return getRelations(self._type._schema, self.json);
   }
 
   /**
@@ -2182,6 +2176,10 @@ export class Document extends Model {
     const self: InstanceType<typeof Document> = this;
     const fields = await self.getIndexFields(trx);
 
+    // The driver writes an array as a Postgres array, not as JSON
+    const rowValue = (field: any) =>
+      field.type === 'jsonb' ? JSON.stringify(field.value) : field.value;
+
     // Get knex
     const knex = Document.knex();
 
@@ -2202,7 +2200,7 @@ export class Document extends Model {
                 : '?',
             )
             .join(', ')});`,
-          Object.values(fields).map((field: any) => field.value),
+          Object.values(fields).map(rowValue),
         )
         .transacting(trx);
     } else {
@@ -2215,7 +2213,7 @@ export class Document extends Model {
                 `"${key}" = ${fields[key].type === 'text' && !fields[key].metadata ? "to_tsvector('nick', ?)" : '?'} `,
             )
             .join(', ')} WHERE document = '${self.uuid}';`,
-          Object.values(fields).map((field: any) => field.value),
+          Object.values(fields).map(rowValue),
         )
         .transacting(trx);
     }

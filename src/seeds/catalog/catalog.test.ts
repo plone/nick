@@ -51,6 +51,22 @@ describe('seedCatalog', () => {
     expect(await indexdef('catalog__tags_test_index')).toContain('USING gin');
     expect(await indexdef('catalog__refs_test_index')).toContain('USING gin');
   });
+
+  it('should index jsonb columns with gin on the paths', async () => {
+    profile = mkdtempSync(`${tmpdir()}/nick-catalog-`);
+    writeFileSync(
+      `${profile}/catalog.json`,
+      JSON.stringify({
+        indexes: [{ name: 'json_test', type: 'jsonb', attr: 'json_test' }],
+        metadata: [],
+      }),
+    );
+    await seedCatalog(global.txn!, profile);
+
+    const def = await indexdef('catalog__json_test_index');
+    expect(def).toContain('USING gin');
+    expect(def).toContain('jsonb_path_ops');
+  });
 });
 
 describe('catalog gin migration', () => {
@@ -61,7 +77,7 @@ describe('catalog gin migration', () => {
 
     await catalogGin.up(global.txn!);
     expect(await indexdef(name)).toContain('USING gin');
-    expect(await indexdef('catalog__isreferencing_index')).toContain(
+    expect(await indexdef('catalog__getrawrelateditems_index')).toContain(
       'USING gin',
     );
   });

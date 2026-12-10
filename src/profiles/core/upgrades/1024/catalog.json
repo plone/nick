@@ -1,0 +1,11 @@
+{
+  "indexes": [
+    {
+      "name": "relations",
+      "type": "jsonb",
+      "attr": "getRelations",
+      "enabled": false
+    }
+  ],
+  "metadata": []
+}
