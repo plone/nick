@@ -502,6 +502,28 @@ export default [
         throw new RequestException(404, { error: req.i18n('Not found.') });
       }
 
+      // Check if the roles and groups exist
+      if (manageUsers) {
+        const Role = models.get('Role');
+        const unknownRoles = await Role.findUnknownIds(req.body.roles, trx);
+        if (unknownRoles.length > 0) {
+          throw new RequestException(400, {
+            message: req.i18n('Unknown roles: {roles}', {
+              roles: unknownRoles.join(', '),
+            }),
+          });
+        }
+        const Group = models.get('Group');
+        const unknownGroups = await Group.findUnknownIds(req.body.groups, trx);
+        if (unknownGroups.length > 0) {
+          throw new RequestException(400, {
+            message: req.i18n('Unknown groups: {groups}', {
+              groups: unknownGroups.join(', '),
+            }),
+          });
+        }
+      }
+
       // Check min password length
       if (
         manageUsers &&

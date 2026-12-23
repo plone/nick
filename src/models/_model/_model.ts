@@ -7,7 +7,7 @@
 import type { Request, VocabularyTerm } from '../../types';
 
 // External imports
-import { difference } from 'es-toolkit/array';
+import { difference, uniqBy } from 'es-toolkit/array';
 import { isEmpty, isObject } from 'es-toolkit/compat';
 import { mapKeys, omit } from 'es-toolkit/object';
 import type { Knex } from 'knex';
@@ -410,36 +410,35 @@ export class Model extends ObjectionModel {
     }
     await Promise.all(
       relations.map(async (related: string) => {
-        if (Array.isArray(data[related])) {
+        const value = data[related];
+        if (!Array.isArray(value) && !isObject(value)) return;
+        const relation = relationObjects[related];
+        const column = relation.relatedProp.cols[0];
+
+        // Errors are not caught: a failed query aborts the transaction, which
+        // would discard the whole update without an error
+        if (Array.isArray(value)) {
           await model.$relatedQuery(related, trx).unrelate();
           await Promise.all(
-            data[related].map(async (item: any) => {
-              // Ignore insert related errors
-              try {
-                await model.$relatedQuery(related, trx).relate(item);
-              } catch (_err) {
-                log.warn(`Can not relate ${item} to ${id}`);
-              }
-            }),
+            uniqBy(value, (item: any) => item?.[column] ?? item).map(
+              (item: any) => model.$relatedQuery(related, trx).relate(item),
+            ),
           );
-        } else if (isObject(data[related])) {
+        } else {
+          const held = (await model.$relatedQuery(related, trx)).map(
+            (item: any) => item[column],
+          );
           await Promise.all(
-            Object.keys(data[related]).map(async (key: string) => {
-              if (data[related][key]) {
-                // Ignore insert related errors
-                try {
-                  await model.$relatedQuery(related, trx).relate(key);
-                } catch (_err) {
-                  log.warn(`Can not relate ${key} to ${id}`);
-                }
-              } else {
+            Object.entries(value).map(async ([key, enabled]) => {
+              if (!enabled) {
                 await model
                   .$relatedQuery(related, trx)
                   .unrelate()
                   .where({
-                    [`${relationObjects[related].relatedModelClass.tableName}.${relationObjects[related].relatedProp.cols[0]}`]:
-                      key,
+                    [`${relation.relatedModelClass.tableName}.${column}`]: key,
                   });
+              } else if (!held.includes(key)) {
+                await model.$relatedQuery(related, trx).relate(key);
               }
             }),
           );
@@ -447,6 +446,29 @@ export class Model extends ObjectionModel {
       }),
     );
     return model;
+  }
+
+  /**
+   * Find the ids which don't exist.
+   * @method findUnknownIds
+   * @param {string[]|Object} value List of ids, or an object with the ids as
+   * keys and a boolean to add or remove them.
+   * @param {Object} trx Transaction object.
+   * @returns {Promise<string[]>} Ids to add which don't exist.
+   */
+  static async findUnknownIds(
+    value: any,
+    trx?: Knex.Transaction,
+  ): Promise<string[]> {
+    const ids: string[] = Array.isArray(value)
+      ? value
+      : Object.keys(value || {}).filter((key) => value[key]);
+    if (ids.length === 0) return [];
+    const known = await this.fetchAll({ id: ['=', ids] }, {}, trx);
+    return difference(
+      ids,
+      known.map((item: any) => item.id),
+    );
   }
 
   /**

@@ -2,6 +2,10 @@
 
 ## 3.1.5 (unreleased)
 
+### Bugfix
+
+- Fix updating the roles, groups and users of users and groups being silently discarded when one was already set or unknown, and answer 400 for unknown ones @robgietema
+
 ## 3.1.4 (2026-12-10)
 
 ### Bugfix

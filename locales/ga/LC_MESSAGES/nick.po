@@ -394,6 +394,8 @@ msgstr "Teangacha atá ar fáil"
 #: src/routes/groups/groups.ts:129
 #: src/routes/groups/groups.ts:143
 #: src/routes/groups/groups.ts:159
+#: src/routes/groups/groups.ts:213
+#: src/routes/groups/groups.ts:225
 msgctxt "Routes|Groups"
 msgid "Bad request"
 msgstr ""
@@ -2030,7 +2032,7 @@ msgstr ""
 #: src/routes/email/email.ts:90
 #: src/routes/groups/groups.ts:37
 #: src/routes/groups/groups.ts:204
-#: src/routes/groups/groups.ts:248
+#: src/routes/groups/groups.ts:274
 #: src/routes/jobs/jobs.ts:30
 #: src/routes/jobs/jobs.ts:70
 #: src/routes/jobs/jobs.ts:153
@@ -2048,7 +2050,7 @@ msgstr ""
 #: src/routes/users/users.ts:85
 #: src/routes/users/users.ts:248
 #: src/routes/users/users.ts:502
-#: src/routes/users/users.ts:577
+#: src/routes/users/users.ts:599
 #: src/routes/vocabularies/vocabularies.ts:65
 #: src/routes/workflows/workflows.ts:55
 msgctxt "Routes|Addons"
@@ -2209,7 +2211,7 @@ msgstr "Iarratas ar athshocrú pasfhocail"
 #. Default: "Password should be at least 8 characters long."
 #: src/routes/users/users.ts:144
 #: src/routes/users/users.ts:374
-#: src/routes/users/users.ts:512
+#: src/routes/users/users.ts:534
 msgctxt "Routes|Users"
 msgid "Password should be at least 8 characters long."
 msgstr ""
@@ -2926,13 +2928,13 @@ msgid "Sunday"
 msgstr ""
 
 #. Default: "System group"
-#: src/routes/groups/groups.ts:241
+#: src/routes/groups/groups.ts:267
 msgctxt "Routes|Groups"
 msgid "System group"
 msgstr "Grúpa córais"
 
 #. Default: "System users"
-#: src/routes/users/users.ts:569
+#: src/routes/users/users.ts:591
 msgctxt "Routes|Users"
 msgid "System users"
 msgstr "Úsáideoirí córais"
@@ -3524,8 +3526,16 @@ msgctxt "Routes|Content types"
 msgid "Unknown field"
 msgstr ""
 
+#. Default: "Unknown groups: {groups}"
+#: src/routes/users/users.ts:520
+msgctxt "Routes|Users"
+msgid "Unknown groups: {groups}"
+msgstr ""
+
 #. Default: "Unknown roles: {roles}"
 #: src/routes/groups/groups.ts:144
+#: src/routes/groups/groups.ts:214
+#: src/routes/users/users.ts:511
 msgctxt "Routes|Groups"
 msgid "Unknown roles: {roles}"
 msgstr ""
@@ -3544,6 +3554,7 @@ msgstr ""
 
 #. Default: "Unknown users: {users}"
 #: src/routes/groups/groups.ts:160
+#: src/routes/groups/groups.ts:226
 msgctxt "Routes|Groups"
 msgid "Unknown users: {users}"
 msgstr ""
@@ -3904,13 +3915,13 @@ msgid "You can only change your own password."
 msgstr ""
 
 #. Default: "You can’t delete system groups."
-#: src/routes/groups/groups.ts:240
+#: src/routes/groups/groups.ts:266
 msgctxt "Routes|Groups"
 msgid "You can’t delete system groups."
 msgstr "Ní féidir leat grúpaí córais a scriosadh."
 
 #. Default: "You can’t delete system users."
-#: src/routes/users/users.ts:568
+#: src/routes/users/users.ts:590
 msgctxt "Routes|Users"
 msgid "You can’t delete system users."
 msgstr "Ní féidir leat úsáideoirí córais a scriosadh."
@@ -3953,7 +3964,7 @@ msgstr ""
 
 #. Default: "You must enter a valid email address."
 #: src/routes/users/users.ts:356
-#: src/routes/users/users.ts:519
+#: src/routes/users/users.ts:541
 msgctxt "Routes|Users"
 msgid "You must enter a valid email address."
 msgstr ""

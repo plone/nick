@@ -204,6 +204,32 @@ export default [
         throw new RequestException(404, { error: req.i18n('Not found.') });
       }
 
+      // Check if the roles and users exist
+      const Role = models.get('Role');
+      const unknownRoles = await Role.findUnknownIds(req.body.roles, trx);
+      if (unknownRoles.length > 0) {
+        throw new RequestException(400, {
+          error: {
+            type: req.i18n('Bad request'),
+            message: req.i18n('Unknown roles: {roles}', {
+              roles: unknownRoles.join(', '),
+            }),
+          },
+        });
+      }
+      const User = models.get('User');
+      const unknownUsers = await User.findUnknownIds(req.body.users, trx);
+      if (unknownUsers.length > 0) {
+        throw new RequestException(400, {
+          error: {
+            type: req.i18n('Bad request'),
+            message: req.i18n('Unknown users: {users}', {
+              users: unknownUsers.join(', '),
+            }),
+          },
+        });
+      }
+
       const group = await Group.update(
         req.params.id,
         {
