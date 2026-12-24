@@ -223,6 +223,59 @@ describe('User', () => {
     return testRequest(app, 'users/patch');
   });
 
+  it('should update the roles and groups of a user in object form', async () => {
+    await addHeadlessNick();
+    const update = async (data: object, status = 204) => {
+      await request(app)
+        .patch('/@users/headlessnick')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send(data)
+        .expect(status);
+      const res = await request(app)
+        .get('/@users/headlessnick')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(200);
+      return {
+        fullname: res.body.fullname,
+        roles: res.body.roles.sort(),
+        groups: res.body.groups.items.map((group: any) => group.id),
+      };
+    };
+
+    // Set a role which the user already has together with a new one
+    let user = await update({
+      fullname: 'Nick Headless',
+      roles: { Contributor: true, Reader: true },
+    });
+    expect(user.fullname).toBe('Nick Headless');
+    expect(user.roles).toEqual(['Contributor', 'Reader']);
+
+    // Revoke a role while keeping another one, and a role which is not held
+    user = await update({
+      roles: { Reader: false, Contributor: true, Editor: false },
+    });
+    expect(user.roles).toEqual(['Contributor']);
+
+    // The same for groups
+    await update({ groups: { Administrators: true } });
+    user = await update({
+      fullname: 'Headless Nick',
+      groups: { Administrators: true },
+    });
+    expect(user.fullname).toBe('Headless Nick');
+    expect(user.groups).toEqual(['Administrators']);
+
+    // Duplicates in a list are stored once
+    user = await update({ roles: ['Reader', 'Reader'] });
+    expect(user.roles).toEqual(['Reader']);
+
+    // Unknown roles and groups are refused and nothing changes
+    user = await update({ roles: ['Editor', 'Nope'] }, 400);
+    expect(user.roles).toEqual(['Reader']);
+    user = await update({ groups: { Nope: true } }, 400);
+    expect(user.groups).toEqual(['Administrators']);
+  });
+
   it('should update own properties but not own roles', async () => {
     await addHeadlessNick();
     await testRequest(app, 'users/patch_own');

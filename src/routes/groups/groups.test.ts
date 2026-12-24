@@ -134,6 +134,43 @@ describe('Groups', () => {
     return testRequest(app, 'groups/patch');
   });
 
+  it('should update the roles and users of a group', async () => {
+    await testRequest(app, 'groups/post');
+    const update = async (data: object, status = 204) => {
+      await request(app)
+        .patch('/@groups/nicks')
+        .set('Authorization', auth)
+        .send(data)
+        .expect(status);
+      const res = await request(app)
+        .get('/@groups/nicks')
+        .set('Authorization', auth)
+        .expect(200);
+      return {
+        title: res.body.title,
+        roles: res.body.roles.sort(),
+        users: res.body.members.items,
+      };
+    };
+    await update({ roles: ['Reader'], users: ['admin', 'admin'] });
+
+    // Set a role and a user which the group already has
+    let group = await update({
+      title: 'Nicks group',
+      roles: { Reader: true, Editor: true },
+      users: { admin: true },
+    });
+    expect(group.title).toBe('Nicks group');
+    expect(group.roles).toEqual(['Editor', 'Reader']);
+    expect(group.users).toHaveLength(1);
+
+    // Unknown roles and users are refused and nothing changes
+    group = await update({ roles: ['Reader', 'Nope'] }, 400);
+    expect(group.roles).toEqual(['Editor', 'Reader']);
+    group = await update({ users: { nope: true } }, 400);
+    expect(group.users).toHaveLength(1);
+  });
+
   it('should delete a group', async () => {
     await testRequest(app, 'groups/post');
     return testRequest(app, 'groups/delete');
