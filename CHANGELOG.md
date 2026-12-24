@@ -1,6 +1,6 @@
 # Change Log
 
-## 3.1.5 (unreleased)
+## 3.1.5 (2026-12-23)
 
 ### Bugfix
 

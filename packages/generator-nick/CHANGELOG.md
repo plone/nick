@@ -1,5 +1,11 @@
 # Change Log
 
+## 0.1.7 (2026-12-23)
+
+### Bugfix
+
+- Depend on `@plone/nick` `^3.1.5` in generated projects @robgietema
+
 ## 0.1.6 (2026-12-10)
 
 ### Bugfix

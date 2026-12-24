@@ -46,7 +46,7 @@
     "vitest": "5.0.0-beta.6"
   },
   "dependencies": {
-    "@plone/nick": "^3.1.4",
+    "@plone/nick": "^3.1.5",
     "tsx": "4.23.12"
   }
 }
