@@ -1112,6 +1112,35 @@ describe('Content', () => {
     );
   });
 
+  it('should encode a non-ascii filename in the content disposition', async () => {
+    vi.mocked(validate).mockReturnValue(true);
+    await request(app)
+      .post('/news')
+      .set('Accept', 'application/json')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        '@type': 'File',
+        id: 'screenshot',
+        title: 'Screenshot',
+        file: {
+          encoding: 'base64',
+          'content-type': 'image/png',
+          data: png,
+          // Screenshots on macOS have a narrow no-break space before PM
+          filename: 'Screenshot (1) "a" 12.00\u202fPM.png',
+        },
+      })
+      .expect(201);
+
+    const res = await request(app)
+      .get('/news/screenshot/@@download/file')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+    expect(res.headers['content-disposition']).toBe(
+      "attachment; filename*=UTF-8''Screenshot%20%281%29%20%22a%22%2012.00%E2%80%AFPM.png",
+    );
+  });
+
   it('should return not found for an unknown field or scale', async () => {
     vi.mocked(validate).mockReturnValue(true);
     await request(app)

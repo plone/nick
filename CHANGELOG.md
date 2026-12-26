@@ -2,6 +2,10 @@
 
 ## 3.1.6 (unreleased)
 
+### Bugfix
+
+- Fix downloading a file or image with a non-ascii filename, like a macOS screenshot, failing with a 500 @robgietema
+
 ## 3.1.5 (2026-12-23)
 
 ### Bugfix
