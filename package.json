@@ -106,7 +106,7 @@
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.1.9",
     "eslint-plugin-prettier": "5.5.7",
-    "glob": "15.0.0",
+    "glob": "15.0.2",
     "jiti": "2.7.0",
     "nodemon": "3.1.14",
     "pofile": "1.1.4",
