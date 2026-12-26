@@ -79,7 +79,14 @@ function getDisposition(
     (contentType === undefined || isInlineContentType(contentType))
       ? 'inline'
       : 'attachment';
-  return `${type}; filename="${filename}"`;
+  // A header can't hold other characters than ascii, so those are encoded
+  if (/^[\x20-\x7e]*$/.test(filename) && !/["\\]/.test(filename)) {
+    return `${type}; filename="${filename}"`;
+  }
+  return `${type}; filename*=UTF-8''${encodeURIComponent(filename).replace(
+    /['()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  )}`;
 }
 
 /**
